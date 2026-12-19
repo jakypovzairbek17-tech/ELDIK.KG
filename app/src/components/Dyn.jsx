@@ -242,3 +242,16 @@ export function VerifyForm() {
     </form>
   );
 }
+
+export const MAP_Q = 'Ош, улица Алымбек Датка 428';
+export const GIS_URL = 'https://2gis.kg/osh/search/' + encodeURIComponent('Алымбек Датка 428');
+export function MapCard({ big }) {
+  const { t, S } = useApp();
+  const src = 'https://maps.google.com/maps?q=' + encodeURIComponent(MAP_Q) + '&z=16&hl=' + (S.lang === 'en' ? 'en' : 'ru') + '&output=embed';
+  return (
+    <div className={'mapc' + (big ? ' big' : '')}>
+      <iframe src={src} title={t('Карта: Ош, Алымбек Датка 428')} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+      <a className="mapbtn" href={GIS_URL} target="_blank" rel="noopener">{t('Открыть в 2ГИС')} ↗</a>
+    </div>
+  );
+}
