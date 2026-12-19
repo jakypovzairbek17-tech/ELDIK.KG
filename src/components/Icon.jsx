@@ -1,0 +1,61 @@
+import { ArrowLeft, ArrowRight, BadgeCheck, BatteryCharging, BatteryMedium, Building2, Calculator, Cctv, Check, ChevronLeft, ChevronRight, Clock, Cpu, Eye, GraduationCap, Handshake, Headphones, Heart, House, Instagram, Keyboard, Languages, Layers, LayoutGrid, LogOut, Mail, Map, MapPin, MessageCircle, Package, Percent, Phone, Plug, Printer, Router, Search, Send, Shield, ShieldCheck, ShoppingCart, Smartphone, Snowflake, Store, Truck, Undo2, UserRound, Wallet, Wrench, X, Youtube, Zap } from 'lucide-react';
+
+const MAP = {
+  'arrow-left': ArrowLeft,
+  'arrow-right': ArrowRight,
+  'badge-check': BadgeCheck,
+  'battery-medium': BatteryMedium,
+  'building-2': Building2,
+  'calculator': Calculator,
+  'cctv': Cctv,
+  'chevron-left': ChevronLeft,
+  'chevron-right': ChevronRight,
+  'clock': Clock,
+  'eye': Eye,
+  'graduation-cap': GraduationCap,
+  'handshake': Handshake,
+  'headphones': Headphones,
+  'heart': Heart,
+  'house': House,
+  'instagram': Instagram,
+  'layout-grid': LayoutGrid,
+  'log-out': LogOut,
+  'mail': Mail,
+  'map': Map,
+  'map-pin': MapPin,
+  'message-circle': MessageCircle,
+  'package': Package,
+  'percent': Percent,
+  'phone': Phone,
+  'plug': Plug,
+  'search': Search,
+  'send': Send,
+  'shield': Shield,
+  'shield-check': ShieldCheck,
+  'shopping-cart': ShoppingCart,
+  'smartphone': Smartphone,
+  'store': Store,
+  'truck': Truck,
+  'undo-2': Undo2,
+  'user-round': UserRound,
+  'wallet': Wallet,
+  'wrench': Wrench,
+  'x': X,
+  'youtube': Youtube,
+  'zap': Zap,
+  'layers': Layers,
+  'check': Check,
+  'cpu': Cpu,
+  'keyboard': Keyboard,
+  'printer': Printer,
+  'battery-charging': BatteryCharging,
+  'router': Router,
+  'snowflake': Snowflake,
+  'languages': Languages
+};
+
+export default function Icon({ n, className, style, ...rest }) {
+  const C = MAP[n];
+  if (!C) return null;
+  return <C className={className} style={style} strokeWidth={1.75} aria-hidden="true" {...rest} />;
+}
