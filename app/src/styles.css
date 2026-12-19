@@ -142,7 +142,7 @@ header{position:sticky;top:0;z-index:30;background:rgba(10,15,26,.94);backdrop-f
 .promo{border-radius:16px;border:1px solid var(--line);padding:22px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:190px}
 .promo h3{font-size:19px;font-weight:700;max-width:12em}.promo p{margin:6px 0 0;color:var(--mute);font-size:13px;max-width:15em}
 .promo .lk{margin-top:12px}
-.promo svg.pv{position:absolute;right:-6px;bottom:-6px;width:52%}
+.promo svg.pv{display:block;position:absolute;right:-6px;bottom:-6px;width:52%}
 .p1{background:linear-gradient(135deg,#21407e,#111b33)}.p2{background:linear-gradient(135deg,#136b48,#0f1f22)}
 @media(max-width:1000px){.hg{grid-template-columns:minmax(0,1fr)}.side{grid-template-rows:none;grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.slide{grid-template-columns:minmax(0,1fr);padding:28px 22px 64px;min-height:0}.slide .vis{order:-1}.slide .vis svg{max-height:200px}.sn{left:22px}.side{grid-template-columns:minmax(0,1fr)}}
