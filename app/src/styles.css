@@ -372,3 +372,30 @@ footer h4{margin:0 0 14px;font-size:14px;font-weight:600}footer ul{list-style:no
 
 .otp-to{margin:0 0 4px;color:var(--mute);font-size:14px}.otp-to b{color:var(--ink)}
 #apForm .otp-in{font-size:28px;font-weight:700;letter-spacing:.45em;text-align:center;min-height:64px;padding-left:.45em}
+
+/* ===== Жеке кабинет — өзүнчө барак ===== */
+#acctPage{position:fixed;inset:0;z-index:75;background:var(--bg);overflow:auto;padding:0}
+#acctPage[hidden]{display:none}
+.acc-top{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.acc-bar{display:flex;align-items:center;justify-content:space-between;min-height:68px;gap:16px}
+.acc-back{margin:0}
+.acc-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;padding-top:28px;padding-bottom:60px;align-items:start}
+.acc-side{position:sticky;top:96px;display:grid;gap:12px}
+.acc-side .pfh{padding:18px}
+.acc-side .pmenu{flex-direction:column;overflow:visible;gap:4px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+.acc-side .pmenu button{justify-content:flex-start;min-height:46px;border:0;background:none;font-size:15px;padding:0 14px;border-radius:10px;width:100%}
+.acc-side .pmenu button:hover{background:var(--card)}
+.acc-side .pmenu button.on{background:var(--blue);color:#fff}
+.acc-side .pmenu .i{width:18px;height:18px}
+.acc-out{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--bg2);color:var(--mute);font-weight:500}
+.acc-out:hover{color:#f87171;border-color:#f87171}.acc-out.in:hover{color:var(--ink);border-color:var(--blue)}
+.acc-main{min-height:60vh;border:1px solid var(--line);border-radius:18px;background:var(--bg2);padding:clamp(18px,3vw,34px)}
+.acc-main .pv{max-width:720px;gap:14px}
+.acc-main .pv h3{font-size:24px;font-weight:800;margin-bottom:4px}
+.acc-main .pv input,.acc-main .pv select,.acc-main .pv textarea{min-height:50px}
+#meF.pv.on{display:grid;grid-template-columns:1fr 1fr}#meF h3,#meF #uA,#meF .btn,#meF .ok,#meF .note{grid-column:1/-1}#meF .btn{justify-self:start;padding:0 28px}
+@media(max-width:860px){.acc-grid{grid-template-columns:minmax(0,1fr);padding-top:16px}.acc-side{position:static}.acc-side .pmenu{flex-direction:row;overflow-x:auto}.acc-side .pmenu button{width:auto;flex:none}#meF.pv.on{grid-template-columns:minmax(0,1fr)}}
+
+/* Товардын чыныгы сүрөтү (базадагы image_url) */
+.pimg{width:86%;height:86%;object-fit:contain;display:block;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.pc:hover .pimg,.ip:hover .pimg{transform:scale(1.06)}

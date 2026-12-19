@@ -115,13 +115,13 @@ export default function App() {
           const tr = {};
           setP(pr.data.map((x) => {
             if (x.name_en || x.name_ky) tr[x.name_ru] = [x.name_ru, x.name_en || x.name_ru, x.name_ky || x.name_ru];
-            return { n: x.name_ru, c: x.category, pr: x.price, old: x.old_price || 0, r: R[x.render] ? x.render : 'cube', s: x.in_stock ? 1 : 0, t: x.tag || '', a: x.sku };
+            return { n: x.name_ru, c: x.category, pr: x.price, old: x.old_price || 0, r: R[x.render] ? x.render : 'cube', s: x.in_stock ? 1 : 0, t: x.tag || '', a: x.sku, img: x.image_url || '' };
           }));
           addTranslations(tr);
         }
         if (ph.data?.length) {
           const M = { ip: [], sm: [], rd: [] };
-          ph.data.forEach((x) => M[x.brand] && M[x.brand].push([x.model, x.price_text, x.spec || '', x.kind, x.color, x.cam, x.tag || '']));
+          ph.data.forEach((x) => M[x.brand] && M[x.brand].push([x.model, x.price_text, x.spec || '', x.kind, x.color, x.cam, x.tag || '', x.image_url || '']));
           setPhones(M);
         }
         setDb(true);
@@ -161,13 +161,14 @@ export default function App() {
       if (h === '#login' || h === '#register') {
         if (sessRef.current) { history.replaceState(null, '', location.pathname); setAuthOpen(false); return; }
         setAuthOpen(true); setAuthModeS(h.slice(1)); setApMsg({ text: '', ok: false }); scrollTo(0, 0);
-      } else if (h !== '#reset') setAuthOpen(false);
+      } else if (h === '#account') { setAuthOpen(false); setOv('prof'); }
+      else { if (h !== '#reset') setAuthOpen(false); setOv((o) => (o === 'prof' ? null : o)); }
     };
     route();
     addEventListener('hashchange', route);
     return () => removeEventListener('hashchange', route);
   }, []);
-  useEffect(() => { document.body.style.overflow = authOpen ? 'hidden' : ''; }, [authOpen]);
+  useEffect(() => { document.body.style.overflow = authOpen || ov === 'prof' ? 'hidden' : ''; }, [authOpen, ov]);
 
   /* ---------- hero slider ---------- */
   const showSlide = (i) => { const sl = slidesRef.current; if (!sl) return; const n = sl.children.length; const c = (i + n) % n; sl.scrollTo({ left: sl.clientWidth * c, behavior: 'smooth' }); };
@@ -216,8 +217,8 @@ export default function App() {
     },
     qty: (k, d) => setCart((c) => { const n = { ...c }; n[k] = (n[k] || 0) + d; if (n[k] < 1) delete n[k]; return n; }),
     open: (x) => setOv(x),
-    prof: (v) => { setView(v); setOv('prof'); setMeOk(''); },
-    closeOv: () => setOv(null),
+    prof: (v) => { setView(v); setOv('prof'); setMeOk(''); if (location.hash !== '#account') history.pushState(null, '', '#account'); scrollTo(0, 0); },
+    closeOv: () => { setOv(null); if (location.hash === '#account') history.replaceState(null, '', location.pathname + location.search); },
     ovClick: (e) => { if (e.target === e.currentTarget) setOv(null); },
     order: () => {
       const ks = Object.keys(cart);
@@ -328,7 +329,7 @@ export default function App() {
       const { error } = await supabase.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname + '#reset' }).catch((e) => ({ error: e }));
       setApMsg(error ? { text: authErr(error), ok: false } : { text: (lang === 'en' ? 'Reset link sent to ' : lang === 'ky' ? 'Сырсөздү алмаштыруу шилтемеси жөнөтүлдү: ' : 'Ссылка для сброса пароля отправлена на ') + em, ok: true });
     },
-    logout: async () => { await supabase.auth.signOut().catch(() => {}); saveUser({}); setOrders([]); LS.set('eldik-orders', []); setOv(null); },
+    logout: async () => { await supabase.auth.signOut().catch(() => {}); saveUser({}); setOrders([]); LS.set('eldik-orders', []); A.closeOv(); },
     /* slider */
     slidesRef, prodsRef,
     onSlidesScroll: (e) => { const sl = e.currentTarget; const c = Math.round(sl.scrollLeft / sl.clientWidth); if (c !== slide) setSlide(c); },
@@ -349,7 +350,7 @@ export default function App() {
   /* close mega menu on outside click, Esc closes overlays */
   useEffect(() => {
     const onDoc = (e) => { if (!e.target.closest('#mega,#catBtn')) setMega(false); };
-    const onKey = (e) => { if (e.key === 'Escape') { setMega(false); setOv(null); } };
+    const onKey = (e) => { if (e.key === 'Escape') { setMega(false); setOv(null); if (location.hash === '#account') history.replaceState(null, '', location.pathname + location.search); } };
     document.addEventListener('click', onDoc); document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('click', onDoc); document.removeEventListener('keydown', onKey); };
   }, []);

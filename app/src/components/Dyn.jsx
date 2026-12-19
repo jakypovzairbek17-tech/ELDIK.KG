@@ -82,7 +82,7 @@ export function ProductList() {
           <button className={S.fav.includes(i) ? 'on' : ''} aria-label={t('В избранное')} onClick={() => A.toggleFav(i)}><Icon n="heart" className="i" /></button>
           <button aria-label={t('Сравнить')}><Icon n="layers" className="i" /></button>
         </div>
-        <Raw html={svg(p.r)} />
+        {p.img ? <img className="pimg" src={p.img} alt={t(p.n)} loading="lazy" /> : <Raw html={svg(p.r)} />}
       </div>
       <div className="bd">
         <div className="meta"><span>{t('Арт.')} {p.a}</span><span className={'stock' + (p.s ? '' : ' no')}>{t(p.s ? 'В наличии' : 'Под заказ')}</span></div>
@@ -134,11 +134,11 @@ export function ModelList() {
   return list
     .map((m, i) => [m, i])
     .filter(([m]) => S.brk !== 'ip' || S.ipk === 'all' || m[3] === S.ipk)
-    .map(([[n, p, g, , c, cam, tg], i]) => {
+    .map(([[n, p, g, , c, cam, tg, img], i]) => {
       const msg = `Саламатсызбы! ${n} барбы? Баасы канча, кайсы эс тутуму жана түсү бар?`;
       return (
         <article className="ip glow" key={S.brk + n}>
-          <div className="im">{tg ? <span className="tg">{t(tg)}</span> : null}<Raw html={iph(c, cam, S.brk + i)} /></div>
+          <div className="im">{tg ? <span className="tg">{t(tg)}</span> : null}{img ? <img className="pimg" src={img} alt={n} loading="lazy" /> : <Raw html={iph(c, cam, S.brk + i)} />}</div>
           <div className="bd">
             <h3>{n}</h3><span className="sp">{t(g)}</span><span className="pr">{p} сом</span>
             <span className="note">{t('Рассрочка: M Plus · Zero')}</span>
@@ -186,7 +186,7 @@ export function CartItems() {
     if (!p) return null;
     return (
       <div className="it" key={k}>
-        <span className="th"><Raw html={svg(p.r)} /></span>
+        <span className="th">{p.img ? <img src={p.img} alt="" style={{ width: 46, height: 46, objectFit: 'contain' }} /> : <Raw html={svg(p.r)} />}</span>
         <span>{t(p.n)}<span className="q"><button aria-label={t('Меньше')} onClick={() => A.qty(k, -1)}>−</button>{S.cart[k]}<button aria-label={t('Больше')} onClick={() => A.qty(k, 1)}>+</button></span></span>
         <b>{fmt(p.pr * S.cart[k])}</b>
       </div>
