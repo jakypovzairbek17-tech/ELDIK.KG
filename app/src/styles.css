@@ -225,7 +225,7 @@ header{position:sticky;top:0;z-index:30;background:rgba(10,15,26,.94);backdrop-f
 .ipg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 .ip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
 .ip:hover{border-color:#f5c04a;transform:translateY(-2px)}
-.ip .im{aspect-ratio:1/1;border-radius:10px;background:radial-gradient(80% 70% at 50% 40%,#ffffff,#e9eefb);display:grid;place-items:center;position:relative}
+.ip .im{aspect-ratio:1/1;border-radius:10px;background:radial-gradient(80% 70% at 50% 40%,#ffffff,#f4f6fb);display:grid;place-items:center;position:relative}
 .ip .im svg{height:90%;width:auto;transition:transform .45s cubic-bezier(.2,.7,.2,1)}.ip:hover .im svg{transform:scale(1.06) rotate(-2deg)}
 .ip .tg{position:absolute;top:8px;left:8px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:#f5c04a;color:#1a1204}
 .ip .bd{padding:10px 6px 6px;display:flex;flex-direction:column;gap:3px;flex:1}
@@ -411,3 +411,4 @@ footer h4{margin:0 0 14px;font-size:14px;font-weight:600}footer ul{list-style:no
 @media(max-width:600px){.fc{grid-template-columns:1fr 1fr}}
 .pc .im,.ip .im{position:relative}.pc .im .pimg,.ip .im .pimg{position:absolute;left:14%;top:12%;width:72%;height:78%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25))}
 .ct .cimg{position:absolute;right:10px;bottom:8px;height:96px;width:auto;max-width:55%;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(0,0,0,.4));transition:transform .45s cubic-bezier(.2,.7,.2,1)}.ct.big .cimg{height:210px;max-width:80%;right:50%;transform:translateX(50%);bottom:18px}@media(max-width:900px){.ct.big .cimg{height:96px;right:10px;transform:none;bottom:8px}}.ct:hover .cimg{transform:translateY(-6px) scale(1.04)}
+.ip .im .pimg{left:6%;top:5%;width:88%;height:90%}
