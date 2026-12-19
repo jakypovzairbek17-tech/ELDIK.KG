@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "build:single": "vite build -c vite.single.config.js"
+    "build:single": "vite build -c vite.single.config.js",
+    "build:pages": "vite build -c vite.single.config.js && node -e \"require('fs').copyFileSync('dist-single/index.html','index.html')\""
   },
   "dependencies": {
     "@supabase/supabase-js": "2.45.4",

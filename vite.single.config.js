@@ -1,6 +1,15 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { fileURLToPath } from 'node:url';
 
-// Бир файлдык курулуш: dist-single/index.html — эки жолу басканда ачылат
-export default defineConfig({ base: './', plugins: [react(), viteSingleFile()], build: { outDir: 'dist-single' } });
+const here = fileURLToPath(new URL('.', import.meta.url));
+
+// Бир файлдык курулуш: dist-single/index.html — GitHub Pages жана эки жолу басып ачуу үчүн
+export default defineConfig({
+  root: 'app',
+  envDir: here,
+  base: './',
+  plugins: [react(), viteSingleFile()],
+  build: { outDir: '../dist-single', emptyOutDir: true },
+});

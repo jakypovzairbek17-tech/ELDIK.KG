@@ -4,7 +4,9 @@
 
 ## Папкалар
 ```
-src/
+app/
+  index.html            — сайттын баштапкы HTML'и (Vite)
+app/src/
   App.jsx               — сайттын «мээси»: абал (корзина, тил, тема, кирүү), бардык аракеттер
   main.jsx              — баштоо файлы
   styles.css            — бардык дизайн (CSS)
@@ -27,6 +29,16 @@ npm install
 npm run dev
 ```
 Анан браузерде http://localhost:5173 ачыңыз.
+
+## GitHub Pages (азыркы сайт)
+Сайт: https://jakypovzairbek17-tech.github.io/ELDIK.KG/
+
+Репонун башкы папкасындагы `index.html` — даяр курулган сайт (бир файл).
+Коддо бир нерсе өзгөртсөңүз, аны жаңылоо үчүн:
+```
+npm run build:pages
+git add index.html && git commit -m "Update site" && git push
+```
 
 ## Vercel'ге чыгаруу
 1. Бул папканы GitHub'ка жүктөңүз.
