@@ -155,11 +155,12 @@ export function BudgetChips() {
   return BUDGETS.map((b, i) => <button key={b} className={S.bud === i ? 'on' : ''} onClick={() => A.setBud(i)}>{t(b)}</button>);
 }
 
+const CIMG = { 'Видеонаблюдение': 'https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/c1.webp', 'Сетевое оборудование': 'https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/router.webp' };
 export function CatList() {
   const { A, t } = useApp();
   return CAT.map(([n, , r, d], i) => (
     <button key={n} className={'ct glow' + (i === 0 ? ' big' : '')} onClick={() => A.go(n)}>
-      <b>{t(n)}</b><span>{t(d)}</span><Raw html={svg(r)} />
+      <b>{t(n)}</b><span>{t(d)}</span>{CIMG[n] ? <img className="cimg" src={CIMG[n]} alt="" loading="lazy" /> : <Raw html={svg(r)} />}
     </button>
   ));
 }
