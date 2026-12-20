@@ -96,14 +96,14 @@ export function ProductList() {
   ));
 }
 
-const PHIMG = ['https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/ph/ip18promax.webp?v=4', 'https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/ph/galaxys27ultra.webp?v=4', 'https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/ph/xiaomi18promax.webp?v=4', 'https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/ph/redmi12.webp?v=4'];
+const PHIMG = [['https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/ph/card-iphone.webp', 'cover', 'center'], ['https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/ph/card-samsung.webp?v=2', 'contain', 'center'], ['https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/ph/card-xiaomi.webp', 'cover', 'top'], ['https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/ph/card-bu.webp', 'cover', 'center']];
 export function PhoneCards() {
   const { A, t } = useApp();
   return PH.map(([n, c1, c2, sp, L], i) => {
     const msg = `Саламатсызбы! ${n} телефондору боюнча сурайын дедим: кайсы моделдер бар жана баасы канча?`;
     return (
       <article className="phc" key={n}>
-        <div className="im">{PHIMG[i] ? <img className="pimg" src={PHIMG[i]} alt={n} loading="lazy" /> : <svg viewBox="0 0 200 190" aria-hidden="true" dangerouslySetInnerHTML={{ __html: phone(c1, c2, '') }} />}</div>
+        <div className="im">{PHIMG[i] ? <img className="pcover" src={PHIMG[i][0]} alt={n} loading="lazy" style={{ objectFit: PHIMG[i][1], objectPosition: PHIMG[i][2] }} /> : <svg viewBox="0 0 200 190" aria-hidden="true" dangerouslySetInnerHTML={{ __html: phone(c1, c2, '') }} />}</div>
         <div className="bd">
           <h3>{t(n)}</h3><span className="sp">{t(sp)}</span>
           <ul>{L.map(([m, p]) => <li key={m}><span>{t(m)}</span><b>{p}</b></li>)}</ul>
