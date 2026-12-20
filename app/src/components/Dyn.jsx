@@ -96,7 +96,7 @@ export function ProductList() {
   ));
 }
 
-const PHIMG = [['https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/ph/card-iphone.webp?v=5', 'cover', 'center'], ['https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/ph/card-samsung.webp?v=4', 'cover', 'center'], ['https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/ph/card-xiaomi.webp?v=5', 'cover', 'center'], ['https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/ph/card-bu.webp?v=5', 'cover', 'center']];
+const PHIMG = [['https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/ph/card-iphone.webp?v=6', 'cover', 'center'], ['https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/ph/card-samsung.webp?v=6', 'cover', 'center'], ['https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/ph/card-xiaomi.webp?v=6', 'cover', 'center'], ['https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/ph/card-bu.webp?v=6', 'cover', 'center']];
 export function PhoneCards() {
   const { A, t } = useApp();
   return PH.map(([n, c1, c2, sp, L], i) => {
