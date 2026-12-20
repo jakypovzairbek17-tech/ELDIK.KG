@@ -186,7 +186,7 @@ export default function App() {
   useEffect(() => { const sl = slidesRef.current; if (sl) [...sl.children].forEach((x, i) => x.classList.toggle('on', i === slide)); }, [slide]);
 
   /* ---------- decorative effects ---------- */
-  useEffects();
+  useEffects(admin);
 
   /* ---------- actions ---------- */
   const A = {

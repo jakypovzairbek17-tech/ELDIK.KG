@@ -8,14 +8,16 @@ const PH = {
 };
 
 /** Сайттын кооздук анимациялары: заставка, прокрутка тилкеси, толкун, жарык, пайда болуу, жазылып жаткан издөө. */
-export default function useEffects() {
+let splashSeen = false;
+export default function useEffects(key) {
   useEffect(() => {
     const still = reduceMotion();
     const timers = [];
     const $ = (id) => document.getElementById(id);
 
     // splash
-    timers.push(setTimeout(() => $('splash')?.classList.add('out'), still ? 200 : 1400));
+    timers.push(setTimeout(() => $('splash')?.classList.add('out'), splashSeen ? 0 : still ? 200 : 1400));
+    splashSeen = true;
 
     // scroll: progress bar, back-to-top, header shadow
     const onScroll = () => {
@@ -88,5 +90,5 @@ export default function useEffects() {
       hv && hv.removeEventListener('pointermove', onHero);
       io && io.disconnect(); mo && mo.disconnect();
     };
-  }, []);
+  }, [key]);
 }
