@@ -258,27 +258,162 @@ function Leads() {
   );
 }
 
+/* ---------------- dashboard ---------------- */
+const PALETTE = ['#14b8a6', '#2563eb', '#f59e0b', '#8b5cf6', '#ef4444', '#22c55e', '#0ea5e9', '#64748b'];
+
+function Bars({ data }) {
+  const max = Math.max(1, ...data.map((d) => d.v));
+  const W = 560, H = 200, bw = W / data.length;
+  return (
+    <svg viewBox={`0 0 ${W} ${H + 24}`} className="dash-svg" role="img" aria-label="Заказдар күн боюнча">
+      {[0, .25, .5, .75, 1].map((g) => <line key={g} x1="0" x2={W} y1={H - g * H} y2={H - g * H} stroke="#e8edf5" />)}
+      {data.map((d, i) => {
+        const h = (d.v / max) * (H - 12);
+        return (<g key={i}>
+          <rect x={i * bw + bw * .2} y={H - h} width={bw * .6} height={Math.max(h, d.v ? 3 : 0)} rx="4" fill="#14b8a6"><title>{d.l}: {d.v}</title></rect>
+          {d.v ? <text x={i * bw + bw / 2} y={H - h - 4} textAnchor="middle" fontSize="11" fill="#0f172a" fontWeight="700">{d.v}</text> : null}
+          {i % 2 === 0 ? <text x={i * bw + bw / 2} y={H + 16} textAnchor="middle" fontSize="10" fill="#94a3b8">{d.l}</text> : null}
+        </g>);
+      })}
+    </svg>
+  );
+}
+
+function Donut({ parts, center, sub }) {
+  const tot = parts.reduce((a, p) => a + p.v, 0) || 1;
+  let acc = 0; const R = 70, C = 2 * Math.PI * R;
+  return (
+    <div className="donut">
+      <svg viewBox="0 0 180 180" className="dash-svg">
+        <circle cx="90" cy="90" r={R} fill="none" stroke="#eef2f7" strokeWidth="22" />
+        {parts.map((p, i) => { const len = (p.v / tot) * C; const el = <circle key={i} cx="90" cy="90" r={R} fill="none" stroke={p.c} strokeWidth="22" strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-acc} transform="rotate(-90 90 90)"><title>{p.l}: {p.v}</title></circle>; acc += len; return el; })}
+        <text x="90" y="88" textAnchor="middle" fontSize="26" fontWeight="800" fill="#0f172a">{center}</text>
+        <text x="90" y="108" textAnchor="middle" fontSize="11" fill="#64748b">{sub}</text>
+      </svg>
+      <ul className="legend">{parts.map((p, i) => <li key={i}><i style={{ background: p.c }} />{p.l}<b>{p.v}</b></li>)}</ul>
+    </div>
+  );
+}
+
+function Clock() {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
+  return (
+    <div className="tile clock">
+      <div className="big">{now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}</div>
+      <div>{['Жекшемби','Дүйшөмбү','Шейшемби','Шаршемби','Бейшемби','Жума','Ишемби'][now.getDay()]}, {now.getDate()}-{['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'][now.getMonth()]} {now.getFullYear()}</div>
+    </div>
+  );
+}
+
+function Dashboard({ go }) {
+  const [d, setD] = useState(null);
+  useEffect(() => {
+    (async () => {
+      const [pr, ph, or, le] = await Promise.all([
+        supabase.from('products').select('id,name_ru,category,price,in_stock,active,image_url'),
+        supabase.from('phones').select('id,brand,active'),
+        supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(500),
+        supabase.from('leads').select('*').order('created_at', { ascending: false }).limit(200),
+      ]);
+      setD({ pr: pr.data || [], ph: ph.data || [], or: or.data || [], le: le.data || [] });
+    })();
+  }, []);
+  if (!d) return <p className="ad-muted">Жүктөлүүдө…</p>;
+  const newOrders = d.or.filter((o) => o.status === 'new').length;
+  const revenue = d.or.filter((o) => o.status !== 'cancelled').reduce((a, o) => a + (o.total || 0), 0);
+  const newLeads = d.le.filter((l) => l.status === 'new').length;
+  const days = [...Array(14)].map((_, i) => { const x = new Date(); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - 13 + i); return x; });
+  const bars = days.map((x) => ({ l: x.getDate() + '.' + String(x.getMonth() + 1).padStart(2, '0'), v: d.or.filter((o) => { const c = new Date(o.created_at); return c >= x && c < new Date(x.getTime() + 864e5); }).length }));
+  const cats = {}; d.pr.forEach((p) => { cats[p.category] = (cats[p.category] || 0) + 1; });
+  const parts = Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([l, v], i) => ({ l, v, c: PALETTE[i % PALETTE.length] }));
+  const brands = { ip: 'iPhone', sm: 'Samsung', rd: 'Redmi' };
+  const ph = Object.entries(brands).map(([k, l], i) => ({ l, v: d.ph.filter((x) => x.brand === k).length, c: PALETTE[i + 1] }));
+  const out = d.pr.filter((p) => !p.in_stock || !p.active);
+  return (
+    <div className="dash">
+      <div className="tiles">
+        <button className="tile" onClick={() => go('orders')}><span className="ico t1">🧾</span><div><div className="big">{d.or.length}</div><small>Бардык заказдар</small><em>{newOrders} жаңы</em></div></button>
+        <button className="tile" onClick={() => go('orders')}><span className="ico t2">💰</span><div><div className="big">{Number(revenue).toLocaleString('ru-RU').replace(/,/g, ' ')}</div><small>Жалпы сатуу</small><em>сом</em></div></button>
+        <button className="tile" onClick={() => go('products')}><span className="ico t3">📦</span><div><div className="big">{d.pr.length}</div><small>Товарлар</small><em>{d.pr.filter((p) => p.active).length} сайтта · {d.ph.length} телефон</em></div></button>
+        <button className="tile" onClick={() => go('leads')}><span className="ico t4">📞</span><div><div className="big">{d.le.length}</div><small>Арыздар</small><em>{newLeads} жаңы</em></div></button>
+        <Clock />
+      </div>
+      <div className="grid2">
+        <section className="card"><div className="card-h"><div><b>Заказдар</b><small>Акыркы 14 күн</small></div><button className="ad-btn sm" onClick={() => go('orders')}>Баары →</button></div><Bars data={bars} /></section>
+        <section className="card"><div className="card-h"><div><b>Товарлар</b><small>Категория боюнча</small></div></div><Donut parts={parts} center={d.pr.length} sub="товар" /></section>
+      </div>
+      <div className="grid3">
+        <section className="card span2"><div className="card-h"><div><b>Акыркы заказдар</b><small>Жаңылары биринчи</small></div><button className="ad-btn sm" onClick={() => go('orders')}>Баары →</button></div>
+          {!d.or.length ? <p className="ad-muted empty">Азырынча заказ жок. Кардар сайттан заказ бергенде ушул жерде чыгат.</p> :
+            <div className="tbl-w"><table className="tbl"><thead><tr><th>№</th><th>Кардар</th><th>Телефон</th><th>Сумма</th><th>Абалы</th><th>Убакыт</th></tr></thead>
+              <tbody>{d.or.slice(0, 8).map((o) => <tr key={o.id}><td>#{o.id}</td><td>{o.customer_name || '—'}</td><td>{o.phone ? <a href={waLink(o.phone)} target="_blank" rel="noopener">{o.phone}</a> : '—'}</td><td><b>{som(o.total)}</b></td><td><span className={'pill st-' + o.status}>{OST.find((s) => s[0] === o.status)?.[1] || o.status}</span></td><td>{dt(o.created_at)}</td></tr>)}</tbody></table></div>}
+        </section>
+        <section className="card"><div className="card-h"><div><b>Телефондор</b><small>Бренд боюнча</small></div><button className="ad-btn sm" onClick={() => go('phones')}>→</button></div><Donut parts={ph} center={d.ph.length} sub="модель" /></section>
+      </div>
+      <div className="grid2">
+        <section className="card"><div className="card-h"><div><b>Көңүл буруңуз</b><small>Жок же жашырылган товарлар</small></div><button className="ad-btn sm" onClick={() => go('products')}>→</button></div>
+          {!out.length ? <p className="ad-muted empty">Баары сатыкта жана сайтта көрүнүп турат ✓</p> :
+            <ul className="mini">{out.slice(0, 8).map((p) => <li key={p.id}><span className="mth">{p.image_url ? <img src={p.image_url} alt="" /> : null}</span><span className="mn">{p.name_ru}</span><span className={'pill ' + (!p.active ? 'st-cancelled' : 'st-shipped')}>{!p.active ? 'Жашырылган' : 'Жок'}</span></li>)}</ul>}
+        </section>
+        <section className="card"><div className="card-h"><div><b>Акыркы арыздар</b><small>«Перезвоните»</small></div><button className="ad-btn sm" onClick={() => go('leads')}>→</button></div>
+          {!d.le.length ? <p className="ad-muted empty">Азырынча арыз жок.</p> :
+            <ul className="mini">{d.le.slice(0, 6).map((l) => <li key={l.id}><span className="mn">{l.name || 'Аты жок'} · {l.phone ? <a href={waLink(l.phone)} target="_blank" rel="noopener">{l.phone}</a> : '—'}</span><small className="ad-muted">{dt(l.created_at)}</small></li>)}</ul>}
+        </section>
+      </div>
+    </div>
+  );
+}
+
 /* ---------------- shell ---------------- */
+const NAV = [['dash', '📊', 'Башкы бет'], ['products', '📦', 'Товарлар'], ['phones', '📱', 'Телефондор'], ['orders', '🧾', 'Заказдар'], ['leads', '📞', 'Арыздар']];
+
 export default function AdminPage({ sess }) {
-  const [ok, setOk] = useState(null); const [tab, setTab] = useState('products');
+  const [ok, setOk] = useState(null); const [tab, setTab] = useState('dash'); const [side, setSide] = useState(false);
   useEffect(() => {
     if (!sess) { setOk(false); return; }
     supabase.rpc('is_admin').then(({ data }) => setOk(!!data));
   }, [sess]);
   const close = () => { history.replaceState(null, '', location.pathname); dispatchEvent(new HashChangeEvent('hashchange')); };
+  const logout = async () => { await supabase.auth.signOut(); close(); };
+  const go = (k) => { setTab(k); setSide(false); scrollTo(0, 0); };
+  const title = NAV.find((n) => n[0] === tab)?.[2];
+
+  if (ok === null || !sess || !ok) {
+    return (
+      <section id="adminPage" className="ad-gate">
+        <div className="gate-card">
+          <div className="gate-logo"><span>🛡️</span><b>ELDIK<i>.KG</i></b><small>Админ панель</small></div>
+          {ok === null ? <p>Текшерилүүдө…</p>
+            : !sess ? <><p>Админ панелге кирүү үчүн аккаунтуңузга кириңиз.</p><a className="ad-btn pri" href="#login" onClick={() => sessionStorage.setItem('eldik-after', 'admin')}>Кирүү</a></>
+            : <><p>Бул аккаунтта ({sess.user.email}) админ укугу жок.</p><button className="ad-btn" onClick={logout}>Башка аккаунт менен кирүү</button></>}
+          <button className="ad-link2" onClick={close}>← Сайтка кайтуу</button>
+        </div>
+      </section>
+    );
+  }
+  const em = sess.user.email || '';
   return (
-    <section id="adminPage">
-      <header className="ad-top">
-        <b className="ad-logo">ELDIK<span>.KG</span> <small>Админ панель</small></b>
-        <div className="ad-top-r">{sess ? <small className="ad-muted">{sess.user.email}</small> : null}<button className="ad-btn" onClick={close}>← Сайтка кайтуу</button></div>
-      </header>
-      {ok === null ? <p className="ad-center">Текшерилүүдө…</p>
-        : !sess ? <div className="ad-center"><p>Админ панелге кирүү үчүн аккаунтуңузга кириңиз.</p><a className="ad-btn pri" href="#login" onClick={() => sessionStorage.setItem('eldik-after', 'admin')}>Кирүү</a></div>
-        : !ok ? <div className="ad-center"><p>Бул аккаунтта админ укугу жок.</p></div>
-        : <div className="ad-wrap">
-            <nav className="ad-tabs">{[['products', '📦 Товарлар'], ['phones', '📱 Телефондор'], ['orders', '🧾 Заказдар'], ['leads', '📞 Арыздар']].map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</nav>
-            {tab === 'products' ? <Products /> : tab === 'phones' ? <Phones /> : tab === 'orders' ? <Orders /> : <Leads />}
-          </div>}
+    <section id="adminPage" className={'ad-shell' + (side ? ' side-open' : '')}>
+      <aside className="ad-side">
+        <div className="side-logo"><span>🛡️</span><b>ELDIK<i>.KG</i></b></div>
+        <div className="side-me"><div className="av">{em.charAt(0).toUpperCase()}</div><b>{em.split('@')[0]}</b><small>Администратор</small></div>
+        <div className="side-cap">Навигация</div>
+        <nav>{NAV.map(([k, i, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)}><span>{i}</span>{l}</button>)}</nav>
+        <div className="side-cap">Сайт</div>
+        <nav><button onClick={close}><span>🌐</span>Сайтты ачуу</button><button onClick={logout}><span>🚪</span>Чыгуу</button></nav>
+      </aside>
+      <div className="ad-scrim" onClick={() => setSide(false)} />
+      <div className="ad-main">
+        <header className="ad-head">
+          <button className="burger" onClick={() => setSide(!side)} aria-label="Меню">☰</button>
+          <div className="crumb"><small>Админ · {title}</small><b>{title}</b></div>
+          <div className="head-r"><span className="ad-muted hide-sm">{em}</span><div className="av sm">{em.charAt(0).toUpperCase()}</div></div>
+        </header>
+        <div className="ad-content">
+          {tab === 'dash' ? <Dashboard go={go} /> : <section className="card">{tab === 'products' ? <Products /> : tab === 'phones' ? <Phones /> : tab === 'orders' ? <Orders /> : <Leads />}</section>}
+        </div>
+      </div>
     </section>
   );
 }
