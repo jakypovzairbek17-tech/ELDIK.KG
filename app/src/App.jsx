@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { supabase } from './lib/supabase.js';
+import InfoPanel from './components/InfoPanel.jsx';
 import { translate, addTranslations } from './lib/i18n.js';
 import { LS, wa, fmt, phoneOk, reduceMotion } from './lib/util.js';
 import { P0, IPD, SMD, RDD } from './data/catalog.js';
@@ -378,6 +379,7 @@ export default function App() {
       <X.Footer />
       <X.CartPanel />
       <X.CalcPanel />
+      <InfoPanel />
       <X.AuthPage />
       <X.ProfilePanel />
     </Ctx.Provider>
