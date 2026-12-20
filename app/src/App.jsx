@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { supabase } from './lib/supabase.js';
 import InfoPanel from './components/InfoPanel.jsx';
+import AdminPage from './components/AdminPage.jsx';
 import { translate, addTranslations } from './lib/i18n.js';
 import { LS, wa, fmt, phoneOk, reduceMotion } from './lib/util.js';
 import { P0, IPD, SMD, RDD } from './data/catalog.js';
@@ -58,6 +59,7 @@ export default function App() {
   const [userVer, setUserVer] = useState(0);
   const [orders, setOrders] = useState(() => LS.get('eldik-orders', []));
   const [sess, setSess] = useState(null);
+  const [admin, setAdmin] = useState(() => location.hash === '#admin');
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthModeS] = useState('login');
   const [showPw, setShowPw] = useState(false);
@@ -159,6 +161,8 @@ export default function App() {
   useEffect(() => {
     const route = () => {
       const h = location.hash;
+      setAdmin(h === '#admin');
+      if (h === '#admin') { setAuthOpen(false); setOv(null); return; }
       if (h === '#login' || h === '#register') {
         if (sessRef.current) { history.replaceState(null, '', location.pathname); setAuthOpen(false); return; }
         setAuthOpen(true); setAuthModeS(h.slice(1)); setApMsg({ text: '', ok: false }); scrollTo(0, 0);
@@ -170,6 +174,7 @@ export default function App() {
     return () => removeEventListener('hashchange', route);
   }, []);
   useEffect(() => { document.body.style.overflow = authOpen || ov === 'prof' ? 'hidden' : ''; }, [authOpen, ov]);
+  useEffect(() => { if (sess && sessionStorage.getItem('eldik-after') === 'admin') { sessionStorage.removeItem('eldik-after'); location.hash = 'admin'; } }, [sess]);
 
   /* ---------- hero slider ---------- */
   const showSlide = (i) => { const sl = slidesRef.current; if (!sl) return; const n = sl.children.length; const c = (i + n) % n; sl.scrollTo({ left: sl.clientWidth * c, behavior: 'smooth' }); };
@@ -359,6 +364,7 @@ export default function App() {
   const value = useMemo(() => ({ S, A, t }), [S, A, t]);
   return (
     <Ctx.Provider value={value}>
+      {admin ? <AdminPage sess={sess} /> : <>
       <X.Chrome />
       <X.Header />
       <X.Hero />
@@ -382,6 +388,7 @@ export default function App() {
       <InfoPanel />
       <X.AuthPage />
       <X.ProfilePanel />
+      </>}
     </Ctx.Provider>
   );
 }
