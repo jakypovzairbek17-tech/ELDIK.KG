@@ -1,86 +1,50 @@
 # ELDIK.KG — React
 
-Сайт React + Vite менен жазылган, маалымат базасы — Supabase.
+Интернет-дүкөн: камералар, сигнализация, телефондор. **React 18 + React Router 6 + Vite**, маалымат базасы — **Supabase**.
 
-## Папкалар
-```
-app/
-  index.html            — сайттын баштапкы HTML'и (Vite)
-app/src/
-  App.jsx               — сайттын «мээси»: абал (корзина, тил, тема, кирүү), бардык аракеттер
-  main.jsx              — баштоо файлы
-  styles.css            — бардык дизайн (CSS)
-  useEffects.js         — анимациялар: заставка, толкун, жарык, пайда болуу
-  components/
-    Sections.jsx        — сайттын бөлүмдөрү (шапка, баннер, каталог, телефондор, футер…)
-    Dyn.jsx             — өзгөрүп туруучу бөлүктөр (товарлар тизмеси, корзина, телефон моделдери…)
-    Icon.jsx, PhoneInput.jsx (+996 маскасы), Snow.jsx (кар)
-  data/catalog.js       — товарлар жана телефондор (база жеткиликсиз болсо колдонулат)
-  lib/
-    supabase.js         — Supabase туташуусу
-    i18n.js, i18n-dict.js — RU / EN / KG котормолор
-    renders.js          — камералардын жана телефондордун SVG сүрөттөрү
-    util.js             — WhatsApp, баа форматы, +996
-```
-
-## Компьютерде иштетүү
-```
-npm install
-npm run dev
-```
-Анан браузерде http://localhost:5173 ачыңыз.
-
-## GitHub Pages (азыркы сайт)
-Сайт: https://jakypovzairbek17-tech.github.io/ELDIK.KG/
-
-Репонун башкы папкасындагы `index.html` — даяр курулган сайт (бир файл).
-Коддо бир нерсе өзгөртсөңүз, аны жаңылоо үчүн:
-```
-npm run build:pages
-git add index.html && git commit -m "Update site" && git push
-```
-
-## Vercel'ге чыгаруу
-1. Бул папканы GitHub'ка жүктөңүз.
-2. vercel.com → Add New → Project → репону тандаңыз.
-3. Framework: Vite (өзү таанып алат). Deploy.
-4. Чыккан даректи Supabase → Authentication → URL Configuration → Site URL'ге жазыңыз.
-
-## Supabase
-- Долбоор: eldik-kg (Франкфурт)
-- Таблицалар: products, phones, orders, leads, profiles
-- Бааны өзгөртүү: supabase.com → eldik-kg → Table Editor → products / phones
-
-## Архитектура (React 18 + React Router 6 + Vite)
+## Долбоордун түзүлүшү
 
 ```
-app/src/
-├─ main.jsx                 # BrowserRouter (сайтта) / MemoryRouter (файлдан ачканда)
-├─ app/
-│  ├─ App.jsx               # Маршруттар (Routes)
-│  └─ base.js               # basename: /ELDIK.KG же домен
-├─ context/AppContext.jsx   # Дүкөндүн абалы: каталог, корзина, кирүү, тил, тема
-├─ pages/                   # Барактар: HomePage, AuthPage, AccountPage, NotFoundPage
-├─ components/
-│  ├─ layout/               # Chrome (заставка), Header, Footer
-│  ├─ sections/             # Башкы барактын бөлүмдөрү (Hero, Catalog, Phones…)
-│  ├─ panels/               # Корзина, калькулятор, кирүү, кабинет, аксессуарлар, маалымат
-│  ├─ widgets/              # Майда бөлүктөр (ProductList, ModelList, MapCard…)
-│  └─ ui/                   # Icon, PhoneInput, Snow, Raw
-├─ features/admin/          # Админ панель
-│  ├─ AdminLayout.jsx       # Корголгон каркас + меню (NavLink)
-│  ├─ pages/                # Dashboard, Products, Phones, Orders, Leads
-│  ├─ components/           # UI (Modal, Photo, Help, Toasts) жана диаграммалар
-│  ├─ api.js                # Supabase + сүрөт жүктөө
-│  └─ constants.js
-├─ services/supabase.js     # Supabase кардары
-├─ hooks/useDecor.js        # Анимациялар
-├─ lib/                     # i18n, util, renders, heroArt
-├─ data/catalog.js          # Офлайн запастык маалымат
-└─ constants.js
+ELDIK.KG/
+├─ src/                          ⬅ БАРДЫК КОД ушул жерде
+│  ├─ index.html                 Vite кирүү чекити
+│  ├─ main.jsx                   Router: BrowserRouter (сайтта) / MemoryRouter (файлдан)
+│  ├─ styles.css                 Дизайн
+│  ├─ constants.js               Жалпы константалар
+│  ├─ app/
+│  │  ├─ App.jsx                 Маршруттар (<Routes>)
+│  │  └─ base.js                 basename: /ELDIK.KG же өз домен
+│  ├─ context/
+│  │  └─ AppContext.jsx          Дүкөндүн абалы: каталог, корзина, кирүү, тил, тема
+│  ├─ pages/                     HomePage, AuthPage, AccountPage, NotFoundPage
+│  ├─ components/
+│  │  ├─ layout/                 Chrome (заставка), Header, Footer
+│  │  ├─ sections/               Hero, Catalog, Phones, Accessories, Delivery… (ар бири өз файлында)
+│  │  ├─ panels/                 CartPanel, CalcPanel, AuthView, AccountView, InfoPanel, AccPanel
+│  │  ├─ widgets/                ProductList, ModelList, PhoneCards, MapCard… (ар бири өз файлында)
+│  │  └─ ui/                     Icon, PhoneInput, Snow, Raw
+│  ├─ features/
+│  │  └─ admin/                  Админ панель
+│  │     ├─ AdminLayout.jsx      Корголгон каркас + меню (NavLink, <Outlet/>)
+│  │     ├─ pages/               DashboardPage, ProductsPage, PhonesPage, OrdersPage, LeadsPage
+│  │     ├─ components/          ui.jsx (Modal, Photo, Help, Toasts), charts.jsx
+│  │     ├─ api.js               Supabase + сүрөт жүктөө
+│  │     └─ constants.js
+│  ├─ services/supabase.js       Supabase кардары
+│  ├─ hooks/useDecor.js          Анимациялар
+│  ├─ lib/                       i18n (RU/EN/KG), util, renders, heroArt
+│  └─ data/catalog.js            Офлайн запастык каталог
+├─ img/                          Товарлардын сүрөттөрү
+├─ index.html, 404.html          ⚠ КУРУЛГАН сайт (GitHub Pages үчүн) — колго өзгөртпөңүз
+├─ package.json
+├─ vite.config.js                Кадимки курулуш → dist/
+└─ vite.single.config.js         Бир файлдык курулуш → index.html (GitHub Pages)
 ```
 
-### Маршруттар
+Импорттор `@/…` алиасы менен жазылат (`@` = `src/`).
+
+## Маршруттар
+
 | URL | Барак |
 |---|---|
 | `/` | Башкы бет (дүкөн) |
@@ -90,4 +54,28 @@ app/src/
 | `/admin/products`, `/admin/phones`, `/admin/orders`, `/admin/leads` | Админ бөлүмдөрү |
 | `*` | 404 |
 
-GitHub Pages'те терең шилтемелер (`/ELDIK.KG/admin/products`) `404.html` аркылуу иштейт — ал `index.html`дин көчүрмөсү (`npm run build:pages` өзү жасайт). Эски `#admin`, `#login` шилтемелери жаңы маршруттарга өзү багытталат.
+## Иштетүү
+
+```
+npm install
+npm run dev          # http://localhost:5173
+npm run build        # dist/ — Vercel/Netlify үчүн
+npm run build:pages  # index.html + 404.html — GitHub Pages үчүн
+```
+
+## GitHub Pages
+
+Сайт: https://jakypovzairbek17-tech.github.io/ELDIK.KG/
+
+Pages репонун башкы папкасынан иштейт, ошондуктан ал жердеги `index.html` — `src/`тен курулган даяр сайт.
+`404.html` анын көчүрмөсү: терең шилтемелер (`/ELDIK.KG/admin/products`) ушул аркылуу ачылат.
+Коддо өзгөртүү киргизгенден кийин:
+```
+npm run build:pages
+git add -A && git commit -m "Update" && git push
+```
+
+## Supabase
+- Долбоор: eldik-kg (Франкфурт)
+- Таблицалар: products, phones, orders, leads, profiles
+- Админ укугу: `private.admins` таблицасындагы email'дер (RLS)

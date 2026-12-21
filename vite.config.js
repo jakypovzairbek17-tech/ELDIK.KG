@@ -3,11 +3,11 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
-const src = fileURLToPath(new URL('./app/src', import.meta.url));
+const src = fileURLToPath(new URL('./src', import.meta.url));
 
-// Сайттын баштапкы HTML'и app/ папкасында. Курулган сайт dist/ папкасына чыгат.
+// Бардык код src/ папкасында (src/index.html — кирүү чекити). Курулган сайт dist/ папкасына чыгат.
 export default defineConfig({
-  root: 'app',
+  root: 'src',
   envDir: here,
   base: './',
   resolve: { alias: { '@': src } },

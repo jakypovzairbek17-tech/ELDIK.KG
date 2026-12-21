@@ -4,11 +4,11 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 import { fileURLToPath } from 'node:url';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
-const src = fileURLToPath(new URL('./app/src', import.meta.url));
+const src = fileURLToPath(new URL('./src', import.meta.url));
 
 // Бир файлдык курулуш: dist-single/index.html — GitHub Pages жана эки жолу басып ачуу үчүн
 export default defineConfig({
-  root: 'app',
+  root: 'src',
   envDir: here,
   base: './',
   resolve: { alias: { '@': src } },
