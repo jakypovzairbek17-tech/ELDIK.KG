@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import Chrome from '@/components/layout/Chrome.jsx';
 import Header from '@/components/layout/Header.jsx';
 import Footer from '@/components/layout/Footer.jsx';
@@ -23,6 +25,14 @@ import AccPanel from '@/components/panels/AccPanel.jsx';
 
 /** Store front: all sections of the landing page plus the slide-in panels. */
 export default function HomePage() {
+  const { state } = useLocation();
+  useEffect(() => {
+    if (!state?.scroll) return;
+    const id = state.scroll;
+    const tm = setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 120);
+    return () => clearTimeout(tm);
+  }, [state]);
+  useEffect(() => { document.title = 'ELDIK KG — камеры видеонаблюдения, сигнализации и телефоны в Оше и Кыргызстане | ELDIK.KG'; }, []);
   return (
     <>
       <Chrome />

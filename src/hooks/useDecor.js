@@ -16,7 +16,7 @@ export default function useDecor(key) {
     const $ = (id) => document.getElementById(id);
 
     // splash
-    timers.push(setTimeout(() => $('splash')?.classList.add('out'), splashSeen ? 0 : still ? 200 : 1400));
+    timers.push(setTimeout(() => $('splash')?.classList.add('out'), splashSeen || key !== '/' ? 0 : still ? 200 : 1400));
     splashSeen = true;
 
     // scroll: progress bar, back-to-top, header shadow

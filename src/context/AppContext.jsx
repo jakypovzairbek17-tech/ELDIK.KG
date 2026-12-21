@@ -92,7 +92,7 @@ export function AppProvider({ children }) {
   };
   const visible = () =>
     P.map((p, i) => [p, i]).filter(([p]) =>
-      (!filt || p.c === filt) && (tab === 'all' || p.t === tab) && (!q || (p.n + ' ' + p.c + ' ' + translate(p.n, 'en') + ' ' + translate(p.n, 'ky')).toLowerCase().includes(q)));
+      (tab === 'all' || p.t === tab) && (!q || (p.n + ' ' + p.c + ' ' + translate(p.n, 'en') + ' ' + translate(p.n, 'ky')).toLowerCase().includes(q)));
   const phPrice = (txt) => { const m = String(txt || '').replace(/\s/g, '').match(/(\d+(?:[.,]\d+)?)/); if (!m) return 0; const v = parseFloat(m[1].replace(',', '.')); return Math.round(/миң|тыс/i.test(txt) ? v * 1000 : v); };
   const item = (k) => {
     if (P[k]) return P[k];
@@ -112,7 +112,8 @@ export function AppProvider({ children }) {
       ['Монтаж и настройка', m ? n * 1200 + 2500 : 0],
     ];
   };
-  const scrollToId = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  /** Scroll to a home-page section; from another page go home first. */
+  const scrollToId = (id) => { const el = document.getElementById(id); if (el && loc.pathname === '/') el.scrollIntoView({ behavior: 'smooth' }); else navigate('/', { state: { scroll: id } }); };
 
   /* ---------- theme / lang ---------- */
   useEffect(() => {
@@ -217,11 +218,11 @@ export function AppProvider({ children }) {
     toggleSnow: () => setSnowOn((v) => { LS.set('eldik-snow', !v); return !v; }),
     toggleMega: (e) => { e.stopPropagation(); setMega((m) => !m); },
     setMi,
-    go: (c) => { setFilt(c || null); setQ(''); setQInput(''); setMega(false); scrollToId('catalog'); },
+    go: (c) => { setMega(false); navigate(c ? '/catalog?cat=' + encodeURIComponent(c) : '/catalog'); },
     scrollTo: scrollToId,
     setQInput,
-    search: (e) => { e.preventDefault(); setQ(qInput.trim().toLowerCase()); setFilt(null); scrollToId('catalog'); },
-    searchFor: (v) => { setQInput(v); setQ(v.toLowerCase()); setFilt(null); scrollToId('catalog'); },
+    search: (e) => { e.preventDefault(); const v = qInput.trim(); setMega(false); navigate(v ? '/catalog?q=' + encodeURIComponent(v) : '/catalog'); },
+    searchFor: (v) => { setQInput(v); navigate('/catalog?q=' + encodeURIComponent(v)); },
     resetFilters: () => { setQ(''); setQInput(''); setFilt(null); setTab('all'); },
     recTitle: () => t(q ? 'Результаты поиска' : filt || 'Рекомендации'),
     setTab,
@@ -365,6 +366,19 @@ export function AppProvider({ children }) {
     userLbl: sess ? (user.n || sess.user.email || '').split(/[ @]/)[0] : user.n ? user.n.split(' ')[0] : '',
     visibleCount: visible().length,
   };
+
+  /* on inner pages, in-page anchors (#address, #faq…) lead back to the home page section */
+  useEffect(() => {
+    const onClick = (e) => {
+      const a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a || path === '/') return;
+      const id = a.getAttribute('href').slice(1);
+      if (!id || document.getElementById(id)) return;
+      e.preventDefault(); navigate('/', { state: { scroll: id } });
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, [path]);
 
   /* close mega menu on outside click, Esc closes overlays */
   useEffect(() => {

@@ -1,0 +1,35 @@
+import { Link } from 'react-router-dom';
+import { useApp } from '@/context/AppContext.jsx';
+import Icon from '@/components/ui/Icon.jsx';
+import Raw from '@/components/ui/Raw.jsx';
+import { svg } from '@/lib/renders.js';
+import { fmt } from '@/lib/util.js';
+
+/** One product tile. `i` is the product index in S.P (cart / favourites key). */
+export default function ProductCard({ p, i }) {
+  const { S, A, t } = useApp();
+  return (
+    <article className="pc glow">
+      <div className="im">
+        <div className="bdg">
+          {p.t === 'new' && <span>{t('Новинка')}</span>}
+          {p.old ? <span className="sale">−{Math.round((1 - p.pr / p.old) * 100)}%</span> : null}
+          {p.t === 'hit' && <span style={{ background: '#f59e0b', color: '#1a1204' }}>{t('Хит')}</span>}
+        </div>
+        <div className="ia">
+          <button className={S.fav.includes(i) ? 'on' : ''} aria-label={t('В избранное')} onClick={() => A.toggleFav(i)}><Icon n="heart" className="i" /></button>
+        </div>
+        {p.img ? <img className="pimg" src={p.img} alt={t(p.n)} loading="lazy" /> : <Raw html={svg(p.r)} />}
+      </div>
+      <div className="bd">
+        <div className="meta"><span>{t('Арт.')} {p.a}</span><span className={'stock' + (p.s ? '' : ' no')}>{t(p.s ? 'В наличии' : 'Под заказ')}</span></div>
+        <h3>{t(p.n)}</h3>
+        <Link className="pc-cat" to={'/catalog?cat=' + encodeURIComponent(p.c)}>{t(p.c)}</Link>
+        <div className="prw"><span className="pr">{fmt(p.pr)}</span>{p.old ? <span className="old">{fmt(p.old)}</span> : null}</div>
+        <button className={'buy' + (S.cart[i] ? ' in' : '')} onClick={(e) => A.toggleCart(i, e)}>
+          {S.cart[i] ? <><Icon n="check" className="i" style={{ width: 18 }} />{t('В корзине')}</> : <><Icon n="shopping-cart" className="i" style={{ width: 18 }} />{t('В корзину')}</>}
+        </button>
+      </div>
+    </article>
+  );
+}

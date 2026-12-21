@@ -5,6 +5,7 @@ import HomePage from '@/pages/HomePage.jsx';
 import AuthPage from '@/pages/AuthPage.jsx';
 import AccountPage from '@/pages/AccountPage.jsx';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
+import CatalogPage from '@/pages/CatalogPage.jsx';
 import AdminLayout from '@/features/admin/AdminLayout.jsx';
 import DashboardPage from '@/features/admin/pages/DashboardPage.jsx';
 import ProductsPage from '@/features/admin/pages/ProductsPage.jsx';
@@ -27,6 +28,7 @@ export default function App() {
       <LegacyHashRedirect />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/catalog" element={<CatalogPage />} />
         <Route path="/login" element={<AuthPage />} />
         <Route path="/register" element={<AuthPage />} />
         <Route path="/reset" element={<AuthPage />} />
