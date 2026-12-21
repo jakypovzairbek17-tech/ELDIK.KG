@@ -86,7 +86,16 @@ export default function App() {
   const visible = () =>
     P.map((p, i) => [p, i]).filter(([p]) =>
       (!filt || p.c === filt) && (tab === 'all' || p.t === tab) && (!q || (p.n + ' ' + p.c + ' ' + translate(p.n, 'en') + ' ' + translate(p.n, 'ky')).toLowerCase().includes(q)));
-  const cartTotal = () => Object.keys(cart).reduce((s, k) => s + (P[k] ? P[k].pr * cart[k] : 0), 0);
+  const phPrice = (txt) => { const m = String(txt || '').replace(/\s/g, '').match(/(\d+(?:[.,]\d+)?)/); if (!m) return 0; const v = parseFloat(m[1].replace(',', '.')); return Math.round(/миң|тыс/i.test(txt) ? v * 1000 : v); };
+  const item = (k) => {
+    if (P[k]) return P[k];
+    if (String(k).startsWith('ph:')) {
+      const n = String(k).slice(3);
+      for (const b of Object.keys(phones)) { const m = (phones[b] || []).find((x) => x[0] === n); if (m) return { n: m[0], pr: phPrice(m[1]), a: m[0], img: m[7] || '', r: 'cube', ph: true, pt: m[1] }; }
+    }
+    return null;
+  };
+  const cartTotal = () => Object.keys(cart).reduce((s, k) => { const p = item(k); return s + (p ? p.pr * cart[k] : 0); }, 0);
   const calcRows = () => {
     const { n, q: qq, d, m } = calc;
     return [
@@ -190,7 +199,7 @@ export default function App() {
 
   /* ---------- actions ---------- */
   const A = {
-    t, fmt, visible, cartTotal, calcRows,
+    t, fmt, visible, cartTotal, calcRows, item,
     calcTotal: () => Math.round(calcRows().reduce((s, r) => s + r[1], 0) / 100) * 100,
     set: (o) => { if ('showPw' in o) setShowPw(o.showPw); },
     setLang: setLangS,
@@ -230,12 +239,13 @@ export default function App() {
       const ks = Object.keys(cart);
       if (!ks.length) { setMsg(t('Добавьте товары в корзину.')); return; }
       const tt = cartTotal();
-      const text = 'Здравствуйте! Хочу заказать:\n' + ks.map((k) => `• ${P[k].n} (${P[k].a}) × ${cart[k]} = ${fmt(P[k].pr * cart[k])}`).join('\n') + '\nИтого: ' + fmt(tt) +
+      const its = ks.map((k) => [k, item(k)]).filter(([, p]) => p);
+      const text = 'Здравствуйте! Хочу заказать:\n' + its.map(([k, p]) => `• ${p.n}${p.ph ? '' : ' (' + p.a + ')'} × ${cart[k]} = ${p.pr ? fmt(p.pr * cart[k]) : 'цена по запросу'}`).join('\n') + '\nИтого: ' + fmt(tt) +
         (user.n ? `\nИмя: ${user.n}, тел: ${user.p || ''}\nДоставка: ${user.c || ''}, ${user.a || ''}` : '');
-      const row = { customer_name: user.n || null, phone: user.p || null, city: user.c || null, address: user.a || null, items: ks.map((k) => ({ sku: P[k].a, name: P[k].n, qty: cart[k], price: P[k].pr })), total: tt, lang };
+      const row = { customer_name: user.n || null, phone: user.p || null, city: user.c || null, address: user.a || null, items: its.map(([k, p]) => ({ sku: p.a, name: p.n, qty: cart[k], price: p.pr })), total: tt, lang };
       if (sess) row.user_id = sess.user.id;
       supabase.from('orders').insert(row).then(() => {}, () => {});
-      const no = [...orders, { d: new Date().toLocaleDateString('ru-RU'), t: tt, i: ks.map((k) => ({ n: P[k].n, q: cart[k] })) }];
+      const no = [...orders, { d: new Date().toLocaleDateString('ru-RU'), t: tt, i: its.map(([k, p]) => ({ n: p.n, q: cart[k] })) }];
       setOrders(no); LS.set('eldik-orders', no);
       window.open(wa(text), '_blank');
       setMsg(t('Заказ отправлен в WhatsApp'));

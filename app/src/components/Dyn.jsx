@@ -143,7 +143,9 @@ export function ModelList() {
           <div className="bd">
             <h3>{n}</h3><span className="sp">{t(g)}</span><span className="pr">{/\d/.test(p) ? p + ' сом' : t(p)}</span>
             <span className="note">{t('Рассрочка: M Plus · Zero')}</span>
-            <a className="btn gr" href={wa(msg)} target="_blank" rel="noopener" onClick={() => A.waClick(msg)}>{t('Сурау')}</a>
+            <button className={'buy' + (S.cart['ph:' + n] ? ' in' : '')} onClick={(e) => A.toggleCart('ph:' + n, e)}>
+              {S.cart['ph:' + n] ? <><Icon n="check" className="i" style={{ width: 18 }} />{t('В корзине')}</> : <><Icon n="shopping-cart" className="i" style={{ width: 18 }} />{t('В корзину')}</>}
+            </button>
           </div>
         </article>
       );
@@ -184,13 +186,13 @@ export function CartItems() {
   const ks = Object.keys(S.cart);
   if (!ks.length) return <p className="note" style={{ fontSize: 14 }}>{t('В корзине пока пусто.')}</p>;
   return ks.map((k) => {
-    const p = S.P[k];
+    const p = A.item(k);
     if (!p) return null;
     return (
       <div className="it" key={k}>
         <span className="th">{p.img ? <img src={p.img} alt="" style={{ width: 46, height: 46, objectFit: 'contain' }} /> : <Raw html={svg(p.r)} />}</span>
         <span>{t(p.n)}<span className="q"><button aria-label={t('Меньше')} onClick={() => A.qty(k, -1)}>−</button>{S.cart[k]}<button aria-label={t('Больше')} onClick={() => A.qty(k, 1)}>+</button></span></span>
-        <b>{fmt(p.pr * S.cart[k])}</b>
+        <b>{p.pr ? fmt(p.pr * S.cart[k]) : t('Баасын сураңыз')}</b>
       </div>
     );
   });
