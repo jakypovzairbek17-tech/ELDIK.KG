@@ -688,3 +688,6 @@ html{overflow-x:clip}
 .pc .im .ia button,.fav-h{width:32px!important;height:32px!important;border-radius:9px!important}
 .pc .im .ia button .i,.pc .im .ia button svg,.fav-h .i,.fav-h svg{width:16px!important;height:16px!important}
 .pc .im .ia,.fav-h{top:8px!important;right:8px!important}
+/* hearts: larger */
+.pc .im .ia button,.fav-h{width:38px!important;height:38px!important;border-radius:11px!important}
+.pc .im .ia button .i,.pc .im .ia button svg,.fav-h .i,.fav-h svg{width:20px!important;height:20px!important}
