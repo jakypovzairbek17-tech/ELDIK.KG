@@ -245,6 +245,7 @@ export function AppProvider({ children }) {
       setCart((c) => { const n = { ...c }; if (n[i]) delete n[i]; else n[i] = 1; return n; });
       if (adding && e && !reduceMotion()) flyToCart(e.currentTarget);
     },
+    addMany: (list) => { setCart((c) => { const n = { ...c }; list.forEach(([k, q]) => { n[k] = Math.min(999, (n[k] || 0) + (q || 1)); }); return n; }); navigate('/cart'); },
     removeFromCart: (k) => setCart((c) => { const n = { ...c }; delete n[k]; return n; }),
     setQty: (k, v) => setCart((c) => (c[k] ? { ...c, [k]: Math.max(1, Math.min(999, v)) } : c)),
     saveContacts: (u) => saveUser({ ...user, ...u }),

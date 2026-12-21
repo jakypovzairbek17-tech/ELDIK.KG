@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BadgeCheck, BatteryCharging, BatteryMedium, Building2, Calculator, Cctv, Check, ChevronLeft, ChevronRight, Clock, Cpu, Eye, GraduationCap, Handshake, Headphones, Heart, House, Instagram, Keyboard, Languages, Layers, LayoutGrid, LogOut, Mail, Map, MapPin, MessageCircle, Package, Percent, Phone, Plug, Printer, Router, Search, Send, Shield, ShieldCheck, ShoppingCart, Smartphone, Snowflake, Store, Truck, Undo2, UserRound, Wallet, Wrench, X, Youtube, Zap, LayoutDashboard, Receipt, PhoneCall, Globe, Pencil, Trash2, Camera, RefreshCw, Lightbulb, Plus, Menu, Banknote, Hand } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BadgeCheck, BatteryCharging, BatteryMedium, Building2, Calculator, Cctv, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Cpu, Eye, GraduationCap, Handshake, Headphones, Heart, House, Instagram, Keyboard, Languages, Layers, LayoutGrid, LogOut, Mail, Map, MapPin, MessageCircle, Package, Percent, Phone, Plug, Printer, Router, Search, Send, Shield, ShieldCheck, ShoppingCart, Smartphone, Snowflake, Store, Truck, Undo2, UserRound, Wallet, Wrench, X, Youtube, Zap, LayoutDashboard, Receipt, PhoneCall, Globe, Pencil, Trash2, Camera, RefreshCw, Lightbulb, Plus, Menu, Banknote, Hand } from 'lucide-react';
 
 const MAP = {
   'arrow-left': ArrowLeft,
@@ -8,7 +8,7 @@ const MAP = {
   'building-2': Building2,
   'calculator': Calculator,
   'cctv': Cctv,
-  'chevron-left': ChevronLeft,
+  'chevron-down': ChevronDown, 'chevron-left': ChevronLeft,
   'chevron-right': ChevronRight,
   'clock': Clock,
   'eye': Eye,
