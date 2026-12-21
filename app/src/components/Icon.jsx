@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BadgeCheck, BatteryCharging, BatteryMedium, Building2, Calculator, Cctv, Check, ChevronLeft, ChevronRight, Clock, Cpu, Eye, GraduationCap, Handshake, Headphones, Heart, House, Instagram, Keyboard, Languages, Layers, LayoutGrid, LogOut, Mail, Map, MapPin, MessageCircle, Package, Percent, Phone, Plug, Printer, Router, Search, Send, Shield, ShieldCheck, ShoppingCart, Smartphone, Snowflake, Store, Truck, Undo2, UserRound, Wallet, Wrench, X, Youtube, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BadgeCheck, BatteryCharging, BatteryMedium, Building2, Calculator, Cctv, Check, ChevronLeft, ChevronRight, Clock, Cpu, Eye, GraduationCap, Handshake, Headphones, Heart, House, Instagram, Keyboard, Languages, Layers, LayoutGrid, LogOut, Mail, Map, MapPin, MessageCircle, Package, Percent, Phone, Plug, Printer, Router, Search, Send, Shield, ShieldCheck, ShoppingCart, Smartphone, Snowflake, Store, Truck, Undo2, UserRound, Wallet, Wrench, X, Youtube, Zap, LayoutDashboard, Receipt, PhoneCall, Globe, Pencil, Trash2, Camera, RefreshCw, Lightbulb, Plus, Menu, Banknote, Hand } from 'lucide-react';
 
 const MAP = {
   'arrow-left': ArrowLeft,
@@ -51,7 +51,8 @@ const MAP = {
   'battery-charging': BatteryCharging,
   'router': Router,
   'snowflake': Snowflake,
-  'languages': Languages
+  'languages': Languages,
+  'layout-dashboard': LayoutDashboard, 'receipt': Receipt, 'phone-call': PhoneCall, 'globe': Globe, 'pencil': Pencil, 'trash-2': Trash2, 'camera': Camera, 'refresh-cw': RefreshCw, 'lightbulb': Lightbulb, 'plus': Plus, 'menu': Menu, 'banknote': Banknote, 'hand': Hand
 };
 
 export default function Icon({ n, className, style, ...rest }) {

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { CAT } from '../data/catalog.js';
+import Icon from './Icon.jsx';
+const I = ({ n, s = 18 }) => <Icon n={n} className="adi" style={{ width: s, height: s }} />;
 
 const CATS = [...CAT.map((c) => c[0]), 'Аксессуары'].filter((v, i, a) => a.indexOf(v) === i);
 const SUBS = [['case', 'Чехолдор'], ['glass', 'Коргоочу айнек'], ['charger', 'Кубаттагычтар'], ['headphones', 'Кулакчындар'], ['cable', 'Кабелдер'], ['powerbank', 'Повербанктар']];
@@ -17,12 +19,12 @@ const toast = (m, bad) => dispatchEvent(new CustomEvent('ad-toast', { detail: { 
 function Toasts() {
   const [list, setList] = useState([]);
   useEffect(() => { const h = (e) => { const id = Math.random(); setList((l) => [...l, { id, ...e.detail }]); setTimeout(() => setList((l) => l.filter((x) => x.id !== id)), 2600); }; addEventListener('ad-toast', h); return () => removeEventListener('ad-toast', h); }, []);
-  return <div className="toasts">{list.map((t) => <div key={t.id} className={'toast' + (t.bad ? ' bad' : '')}>{t.bad ? '⚠️ ' : '✅ '}{t.m}</div>)}</div>;
+  return <div className="toasts">{list.map((t) => <div key={t.id} className={'toast' + (t.bad ? ' bad' : '')}><I n={t.bad ? 'x' : 'check'} s={16} /> {t.m}</div>)}</div>;
 }
 function Help({ title, steps }) {
   return (
     <details className="help" open>
-      <summary>💡 {title}</summary>
+      <summary><I n="lightbulb" s={16} /> {title}</summary>
       <ol>{steps.map((x, i) => <li key={i}>{x}</li>)}</ol>
     </details>
   );
@@ -53,7 +55,7 @@ function Photo({ value, onChange }) {
     <div className="ad-photo">
       <div className="ad-prev">{value ? <img src={value} alt="" /> : <span>Сүрөт жок</span>}</div>
       <div className="ad-photo-r">
-        <label className="ad-btn">{busy ? 'Жүктөлүүдө…' : value ? '📷 Башка сүрөт тандоо' : '📷 Телефондон / компьютерден сүрөт тандоо'}
+        <label className="ad-btn"><I n="camera" s={16} />{busy ? 'Жүктөлүүдө…' : value ? 'Башка сүрөт тандоо' : 'Телефондон / компьютерден сүрөт тандоо'}
           <input type="file" accept="image/*" hidden disabled={busy} onChange={async (e) => {
             const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
             setBusy(true); setErr('');
@@ -71,7 +73,7 @@ function Photo({ value, onChange }) {
 function Modal({ title, onClose, children }) {
   return (
     <div className="ad-ov" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="ad-modal"><div className="ad-mh"><b>{title}</b><button className="ad-x" onClick={onClose}>✕</button></div>{children}</div>
+      <div className="ad-modal"><div className="ad-mh"><b>{title}</b><button className="ad-x" onClick={onClose} aria-label="Жабуу"><I n="x" s={18} /></button></div>{children}</div>
     </div>
   );
 }
@@ -125,11 +127,11 @@ function Products() {
   const del = async (r) => { if (!confirm('«' + r.name_ru + '» товарын биротоло өчүрөсүзбү? Муну кайтаруу мүмкүн эмес.')) return; const { error } = await supabase.from('products').delete().eq('id', r.id); if (error) { setMsg(error.message); toast('Өчүрүлгөн жок', 1); } else { toast('Товар өчүрүлдү'); load(); } };
   return (
     <div>
-      <Help title="Товарлар менен кантип иштөө керек" steps={['Жаңы товар кошуу үчүн «＋ Жаңы товар» баскычын басыңыз, атын, баасын, категориясын жазып, сүрөт жүктөп, «Сактоо» басыңыз.', 'Товардын атын, баасын же сүрөтүн алмаштыруу үчүн анын жанындагы «✏️ Өзгөртүү» баскычын басыңыз.', '«Сатыкта бар» белгисин алсаңыз, сайтта «Под заказ» деп чыгат. «Сайтта көрүнөт» белгисин алсаңыз, товар убактылуу жашырылат.', '«🗑 Өчүрүү» товарды биротоло өчүрөт. Ишенбесеңиз, анын ордуна жашырып коюңуз.', 'Өзгөртүүлөр сайтка дароо чыгат — сайтты жаңыртып (F5) көрүңүз.']} />
+      <Help title="Товарлар менен кантип иштөө керек" steps={['Жаңы товар кошуу үчүн «Жаңы товар» баскычын басыңыз, атын, баасын, категориясын жазып, сүрөт жүктөп, «Сактоо» басыңыз.', 'Товардын атын, баасын же сүрөтүн алмаштыруу үчүн анын жанындагы «Өзгөртүү» баскычын басыңыз.', '«Сатыкта бар» белгисин алсаңыз, сайтта «Под заказ» деп чыгат. «Сайтта көрүнөт» белгисин алсаңыз, товар убактылуу жашырылат.', '«Өчүрүү» товарды биротоло өчүрөт. Ишенбесеңиз, анын ордуна жашырып коюңуз.', 'Өзгөртүүлөр сайтка дароо чыгат — сайтты жаңыртып (F5) көрүңүз.']} />
       <div className="ad-bar">
-        <input className="ad-in" placeholder="🔍 Товардын атын же кодун жазыңыз…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="ad-in" placeholder="Товардын атын же кодун жазыңыз…" value={q} onChange={(e) => setQ(e.target.value)} />
         <select className="ad-in" value={cat} onChange={(e) => setCat(e.target.value)}><option value="">Бардык категориялар</option>{CATS.map((c) => <option key={c}>{c}</option>)}</select>
-        <button className="ad-btn pri" onClick={() => setEd({})}>＋ Жаңы товар</button>
+        <button className="ad-btn pri" onClick={() => setEd({})}><I n="plus" s={16} /> Жаңы товар</button>
       </div>
       {msg ? <div className="ad-err">{msg}</div> : null}
       {!rows ? <p className="ad-muted">Жүктөлүүдө…</p> : <p className="ad-muted">{list.length} товар</p>}
@@ -142,8 +144,8 @@ function Products() {
             <div className="ad-acts">
               <label className="ad-sw" title="Белгини алсаңыз — «Под заказ» болуп калат"><input type="checkbox" checked={r.in_stock} onChange={(e) => patch(r, { in_stock: e.target.checked })} /> Сатыкта бар</label>
               <label className="ad-sw" title="Белгини алсаңыз — товар сайттан жашырылат, бирок өчпөйт"><input type="checkbox" checked={r.active} onChange={(e) => patch(r, { active: e.target.checked })} /> Сайтта көрүнөт</label>
-              <button className="ad-btn" onClick={() => setEd(r)}>✏️ Өзгөртүү</button>
-              <button className="ad-btn del" onClick={() => del(r)}>🗑 Өчүрүү</button>
+              <button className="ad-btn" onClick={() => setEd(r)}><I n="pencil" s={15} /> Өзгөртүү</button>
+              <button className="ad-btn del" onClick={() => del(r)}><I n="trash-2" s={15} /> Өчүрүү</button>
             </div>
           </div>
         ))}
@@ -197,10 +199,10 @@ function Phones() {
   const del = async (r) => { if (!confirm('«' + r.model + '» телефонун биротоло өчүрөсүзбү? Муну кайтаруу мүмкүн эмес.')) return; const { error } = await supabase.from('phones').delete().eq('id', r.id); if (error) { setMsg(error.message); toast('Өчүрүлгөн жок', 1); } else { toast('Телефон өчүрүлдү'); load(); } };
   return (
     <div>
-      <Help title="Телефондор менен кантип иштөө керек" steps={['Бренд тандап (iPhone, Samsung, Redmi), керектүү телефондорду гана көрсөтсөңүз болот.', 'Баасын өзгөртүү үчүн «✏️ Өзгөртүү» басып, «Баасы» талаасына жазыңыз, мисалы: 85–95 миң.', 'Жаңы модель кошуу үчүн «＋ Жаңы телефон» басыңыз, бренд, модель, баа жазып, сүрөт жүктөңүз.', '«Сайтта көрүнөт» белгисин алсаңыз, телефон сайттан жашырылат.']} />
+      <Help title="Телефондор менен кантип иштөө керек" steps={['Бренд тандап (iPhone, Samsung, Redmi), керектүү телефондорду гана көрсөтсөңүз болот.', 'Баасын өзгөртүү үчүн «Өзгөртүү» басып, «Баасы» талаасына жазыңыз, мисалы: 85–95 миң.', 'Жаңы модель кошуу үчүн «Жаңы телефон» басыңыз, бренд, модель, баа жазып, сүрөт жүктөңүз.', '«Сайтта көрүнөт» белгисин алсаңыз, телефон сайттан жашырылат.']} />
       <div className="ad-bar">
         <select className="ad-in" value={br} onChange={(e) => setBr(e.target.value)}><option value="">Бардык бренддер</option>{BRANDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-        <button className="ad-btn pri" onClick={() => setEd({})}>＋ Жаңы телефон</button>
+        <button className="ad-btn pri" onClick={() => setEd({})}><I n="plus" s={16} /> Жаңы телефон</button>
       </div>
       {msg ? <div className="ad-err">{msg}</div> : null}
       {!rows ? <p className="ad-muted">Жүктөлүүдө…</p> : <p className="ad-muted">{list.length} телефон</p>}
@@ -211,8 +213,8 @@ function Phones() {
             <div className="ad-info"><b>{r.model}</b><small>{BRANDS.find((b) => b[0] === r.brand)?.[1]} · {r.spec || ''}{r.tag ? ' · ' + r.tag : ''}</small><div className="ad-price">{r.price_text}{/\d/.test(r.price_text) ? ' сом' : ''}</div></div>
             <div className="ad-acts">
               <label className="ad-sw" title="Белгини алсаңыз — телефон сайттан жашырылат, бирок өчпөйт"><input type="checkbox" checked={r.active} onChange={(e) => patch(r, { active: e.target.checked })} /> Сайтта көрүнөт</label>
-              <button className="ad-btn" onClick={() => setEd(r)}>✏️ Өзгөртүү</button>
-              <button className="ad-btn del" onClick={() => del(r)}>🗑 Өчүрүү</button>
+              <button className="ad-btn" onClick={() => setEd(r)}><I n="pencil" s={15} /> Өзгөртүү</button>
+              <button className="ad-btn del" onClick={() => del(r)}><I n="trash-2" s={15} /> Өчүрүү</button>
             </div>
           </div>
         ))}
@@ -231,10 +233,10 @@ function Orders() {
   const setStatus = async (r, s) => { const { error } = await supabase.from('orders').update({ status: s }).eq('id', r.id); if (error) { setMsg(error.message); toast('Сакталган жок', 1); } else { toast('Заказдын абалы өзгөрдү'); load(); } };
   return (
     <div>
-      <Help title="Заказдар менен кантип иштөө керек" steps={['Кардар сайттан заказ бергенде, ал бул жерге «Жаңы» абалында түшөт.', 'Кардардын номерин бассаңыз, WhatsApp ачылат — заказды тактап алыңыз.', 'Абалын өзгөртүп турыңыз: Жаңы → Ырасталды → Жөнөтүлдү → Бүттү. Кардар аны өзүнүн кабинетинен көрөт.', 'Жаңы заказдарды көрүү үчүн «↻ Жаңыртуу» басыңыз.']} />
+      <Help title="Заказдар менен кантип иштөө керек" steps={['Кардар сайттан заказ бергенде, ал бул жерге «Жаңы» абалында түшөт.', 'Кардардын номерин бассаңыз, WhatsApp ачылат — заказды тактап алыңыз.', 'Абалын өзгөртүп турыңыз: Жаңы → Ырасталды → Жөнөтүлдү → Бүттү. Кардар аны өзүнүн кабинетинен көрөт.', 'Жаңы заказдарды көрүү үчүн «Жаңыртуу» басыңыз.']} />
       <div className="ad-bar">
         <select className="ad-in" value={st} onChange={(e) => setSt(e.target.value)}><option value="">Бардык заказдар</option>{OST.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-        <button className="ad-btn" onClick={load}>↻ Жаңыртуу</button>
+        <button className="ad-btn" onClick={load}><I n="refresh-cw" s={15} /> Жаңыртуу</button>
       </div>
       {msg ? <div className="ad-err">{msg}</div> : null}
       {!rows ? <p className="ad-muted">Жүктөлүүдө…</p> : !list.length ? <p className="ad-muted">Заказ жок.</p> : null}
@@ -262,7 +264,7 @@ function Leads() {
   return (
     <div>
       <Help title="Арыздар деген эмне" steps={['Кардар сайтта «Перезвоните» же «Консультация» формасын толтурса, анын номери бул жерге түшөт.', 'Номерди бассаңыз, WhatsApp ачылат. Чалып же жазып болгондон кийин абалын «Чалынды» же «Бүттү» кылыңыз.']} />
-      <div className="ad-bar"><button className="ad-btn" onClick={load}>↻ Жаңыртуу</button></div>
+      <div className="ad-bar"><button className="ad-btn" onClick={load}><I n="refresh-cw" s={15} /> Жаңыртуу</button></div>
       {msg ? <div className="ad-err">{msg}</div> : null}
       {!rows ? <p className="ad-muted">Жүктөлүүдө…</p> : !rows.length ? <p className="ad-muted">Арыз жок.</p> : null}
       <div className="ad-list">
@@ -354,19 +356,19 @@ function Dashboard({ go }) {
   return (
     <div className="dash">
       <section className="card guide">
-        <div className="card-h"><div><b>👋 Кош келиңиз!</b><small>Сол жактагы менюдан бөлүмдү тандаңыз (телефондо — ☰ баскычы)</small></div></div>
+        <div className="card-h"><div><b>Кош келиңиз!</b><small>Сол жактагы менюдан бөлүмдү тандаңыз (телефондо — меню баскычы)</small></div></div>
         <div className="g-steps">
-          <button onClick={() => go('products')}><span>📦</span><b>Товарлар</b><small>Камера, роутер ж.б. кошуу, баасын өзгөртүү, сүрөт жүктөө, өчүрүү</small></button>
-          <button onClick={() => go('phones')}><span>📱</span><b>Телефондор</b><small>iPhone, Samsung, Redmi моделдери жана баалары</small></button>
-          <button onClick={() => go('orders')}><span>🧾</span><b>Заказдар</b><small>Кардарлардын заказдары, абалын белгилөө</small></button>
-          <button onClick={() => go('leads')}><span>📞</span><b>Арыздар</b><small>«Перезвоните» деп калтырылган номерлер</small></button>
+          <button onClick={() => go('products')}><span><I n="package" s={22} /></span><b>Товарлар</b><small>Камера, роутер ж.б. кошуу, баасын өзгөртүү, сүрөт жүктөө, өчүрүү</small></button>
+          <button onClick={() => go('phones')}><span><I n="smartphone" s={22} /></span><b>Телефондор</b><small>iPhone, Samsung, Redmi моделдери жана баалары</small></button>
+          <button onClick={() => go('orders')}><span><I n="receipt" s={22} /></span><b>Заказдар</b><small>Кардарлардын заказдары, абалын белгилөө</small></button>
+          <button onClick={() => go('leads')}><span><I n="phone-call" s={22} /></span><b>Арыздар</b><small>«Перезвоните» деп калтырылган номерлер</small></button>
         </div>
       </section>
       <div className="tiles">
-        <button className="tile" onClick={() => go('orders')}><span className="ico t1">🧾</span><div><div className="big">{d.or.length}</div><small>Бардык заказдар</small><em>{newOrders} жаңы</em></div></button>
-        <button className="tile" onClick={() => go('orders')}><span className="ico t2">💰</span><div><div className="big">{Number(revenue).toLocaleString('ru-RU').replace(/,/g, ' ')}</div><small>Жалпы сатуу</small><em>сом</em></div></button>
-        <button className="tile" onClick={() => go('products')}><span className="ico t3">📦</span><div><div className="big">{d.pr.length}</div><small>Товарлар</small><em>{d.pr.filter((p) => p.active).length} сайтта · {d.ph.length} телефон</em></div></button>
-        <button className="tile" onClick={() => go('leads')}><span className="ico t4">📞</span><div><div className="big">{d.le.length}</div><small>Арыздар</small><em>{newLeads} жаңы</em></div></button>
+        <button className="tile" onClick={() => go('orders')}><span className="ico t1"><I n="receipt" s={24} /></span><div><div className="big">{d.or.length}</div><small>Бардык заказдар</small><em>{newOrders} жаңы</em></div></button>
+        <button className="tile" onClick={() => go('orders')}><span className="ico t2"><I n="banknote" s={24} /></span><div><div className="big">{Number(revenue).toLocaleString('ru-RU').replace(/,/g, ' ')}</div><small>Жалпы сатуу</small><em>сом</em></div></button>
+        <button className="tile" onClick={() => go('products')}><span className="ico t3"><I n="package" s={24} /></span><div><div className="big">{d.pr.length}</div><small>Товарлар</small><em>{d.pr.filter((p) => p.active).length} сайтта · {d.ph.length} телефон</em></div></button>
+        <button className="tile" onClick={() => go('leads')}><span className="ico t4"><I n="phone-call" s={24} /></span><div><div className="big">{d.le.length}</div><small>Арыздар</small><em>{newLeads} жаңы</em></div></button>
         <Clock />
       </div>
       <div className="grid2">
@@ -383,7 +385,7 @@ function Dashboard({ go }) {
       </div>
       <div className="grid2">
         <section className="card"><div className="card-h"><div><b>Көңүл буруңуз</b><small>Жок же жашырылган товарлар</small></div><button className="ad-btn sm" onClick={() => go('products')}>→</button></div>
-          {!out.length ? <p className="ad-muted empty">Баары сатыкта жана сайтта көрүнүп турат ✓</p> :
+          {!out.length ? <p className="ad-muted empty">Баары сатыкта жана сайтта көрүнүп турат</p> :
             <ul className="mini">{out.slice(0, 8).map((p) => <li key={p.id}><span className="mth">{p.image_url ? <img src={p.image_url} alt="" /> : null}</span><span className="mn">{p.name_ru}</span><span className={'pill ' + (!p.active ? 'st-cancelled' : 'st-shipped')}>{!p.active ? 'Жашырылган' : 'Жок'}</span></li>)}</ul>}
         </section>
         <section className="card"><div className="card-h"><div><b>Акыркы арыздар</b><small>«Перезвоните»</small></div><button className="ad-btn sm" onClick={() => go('leads')}>→</button></div>
@@ -396,7 +398,7 @@ function Dashboard({ go }) {
 }
 
 /* ---------------- shell ---------------- */
-const NAV = [['dash', '📊', 'Башкы бет'], ['products', '📦', 'Товарлар'], ['phones', '📱', 'Телефондор'], ['orders', '🧾', 'Заказдар'], ['leads', '📞', 'Арыздар']];
+const NAV = [['dash', 'layout-dashboard', 'Башкы бет'], ['products', 'package', 'Товарлар'], ['phones', 'smartphone', 'Телефондор'], ['orders', 'receipt', 'Заказдар'], ['leads', 'phone-call', 'Арыздар']];
 
 export default function AdminPage({ sess }) {
   const [ok, setOk] = useState(null); const [tab, setTab] = useState('dash'); const [side, setSide] = useState(false);
@@ -413,7 +415,7 @@ export default function AdminPage({ sess }) {
     return (
       <section id="adminPage" className="ad-gate">
         <div className="gate-card">
-          <div className="gate-logo"><span>🛡️</span><b>ELDIK<i>.KG</i></b><small>Админ панель</small></div>
+          <div className="gate-logo"><span><I n="shield-check" s={32} /></span><b>ELDIK<i>.KG</i></b><small>Админ панель</small></div>
           {ok === null ? <p>Текшерилүүдө…</p>
             : !sess ? <><p>Админ панелге кирүү үчүн аккаунтуңузга кириңиз.</p><a className="ad-btn pri" href="#login" onClick={() => sessionStorage.setItem('eldik-after', 'admin')}>Кирүү</a></>
             : <><p>Бул аккаунтта ({sess.user.email}) админ укугу жок.</p><button className="ad-btn" onClick={logout}>Башка аккаунт менен кирүү</button></>}
@@ -426,17 +428,17 @@ export default function AdminPage({ sess }) {
   return (
     <section id="adminPage" className={'ad-shell' + (side ? ' side-open' : '')}>
       <aside className="ad-side">
-        <div className="side-logo"><span>🛡️</span><b>ELDIK<i>.KG</i></b></div>
+        <div className="side-logo"><span className="lg"><I n="shield-check" s={20} /></span><b>ELDIK<i>.KG</i></b></div>
         <div className="side-me"><div className="av">{em.charAt(0).toUpperCase()}</div><b>{em.split('@')[0]}</b><small>Администратор</small></div>
         <div className="side-cap">Навигация</div>
-        <nav>{NAV.map(([k, i, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)}><span>{i}</span>{l}</button>)}</nav>
+        <nav>{NAV.map(([k, i, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)}><span><I n={i} /></span>{l}</button>)}</nav>
         <div className="side-cap">Сайт</div>
-        <nav><button onClick={close}><span>🌐</span>Сайтты ачуу</button><button onClick={logout}><span>🚪</span>Чыгуу</button></nav>
+        <nav><button onClick={close}><span><I n="globe" /></span>Сайтты ачуу</button><button onClick={logout}><span><I n="log-out" /></span>Чыгуу</button></nav>
       </aside>
       <div className="ad-scrim" onClick={() => setSide(false)} />
       <div className="ad-main">
         <header className="ad-head">
-          <button className="burger" onClick={() => setSide(!side)} aria-label="Меню">☰</button>
+          <button className="burger" onClick={() => setSide(!side)} aria-label="Меню"><I n="menu" s={20} /></button>
           <div className="crumb"><small>Админ · {title}</small><b>{title}</b></div>
           <div className="head-r"><span className="ad-muted hide-sm">{em}</span><div className="av sm">{em.charAt(0).toUpperCase()}</div></div>
         </header>
