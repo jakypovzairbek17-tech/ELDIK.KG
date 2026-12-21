@@ -673,3 +673,6 @@ html{overflow-x:clip}
 .ip .im{overflow:hidden}
 .ip .im .pimg{left:15%;top:10%;width:70%;height:78%}
 .ip:hover .im .pimg{transform:scale(1.04)}
+/* phone photos sized like camera cards */
+.ip .im{aspect-ratio:1/.86}
+.ip .im .pimg{left:14%;top:12%;width:72%;height:76%}
