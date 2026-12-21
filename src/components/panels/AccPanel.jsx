@@ -31,8 +31,8 @@ export default function AccPanel() {
                 <span className="acc-pr">{fmt(p.pr)}{p.old ? <s>{fmt(p.old)}</s> : null}</span>
                 {!p.s ? <small className="note">{t('Под заказ')}</small> : null}
               </div>
-              <button className={'buy' + (S.cart[i] ? ' in' : '')} onClick={(e) => A.toggleCart(i, e)}>
-                {S.cart[i] ? <><Icon n="check" className="i" style={{ width: 18 }} />{t('В корзине')}</> : <><Icon n="shopping-cart" className="i" style={{ width: 18 }} />{t('В корзину')}</>}
+              <button className={'buy' + (S.cart[p.a] ? ' in' : '')} onClick={(e) => A.toggleCart(p.a, e)}>
+                {S.cart[p.a] ? <><Icon n="check" className="i" style={{ width: 18 }} />{t('В корзине')}</> : <><Icon n="shopping-cart" className="i" style={{ width: 18 }} />{t('В корзину')}</>}
               </button>
             </div>
           ))}

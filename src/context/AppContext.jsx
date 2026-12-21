@@ -52,8 +52,9 @@ export function AppProvider({ children }) {
   const [tab, setTab] = useState('all');
   const [P, setP] = useState(P0);
   const [phones, setPhones] = useState({ ip: IPD, sm: SMD, rd: RDD });
-  const [cart, setCart] = useState({});
-  const [fav, setFav] = useState([]);
+  // cart / favourites are keyed by product SKU (or 'ph:<model>' for phones) and kept between visits
+  const [cart, setCart] = useState(() => LS.get('eldik-cart', {}));
+  const [fav, setFav] = useState(() => LS.get('eldik-fav', []).filter((x) => typeof x === 'string'));
   const [brk, setBrk] = useState('ip');
   const [ipk, setIpk] = useState('all');
   const [bud, setBud] = useState(1);
@@ -95,7 +96,7 @@ export function AppProvider({ children }) {
       (tab === 'all' || p.t === tab) && (!q || (p.n + ' ' + p.c + ' ' + translate(p.n, 'en') + ' ' + translate(p.n, 'ky')).toLowerCase().includes(q)));
   const phPrice = (txt) => { const m = String(txt || '').replace(/\s/g, '').match(/(\d+(?:[.,]\d+)?)/); if (!m) return 0; const v = parseFloat(m[1].replace(',', '.')); return Math.round(/миң|тыс/i.test(txt) ? v * 1000 : v); };
   const item = (k) => {
-    if (P[k]) return P[k];
+    if (!String(k).startsWith('ph:')) return P.find((p) => p.a === k) || null;
     if (String(k).startsWith('ph:')) {
       const n = String(k).slice(3);
       for (const b of Object.keys(phones)) { const m = (phones[b] || []).find((x) => x[0] === n); if (m) return { n: m[0], pr: phPrice(m[1]), a: m[0], img: m[7] || '', r: 'cube', ph: true, pt: m[1] }; }
@@ -114,6 +115,9 @@ export function AppProvider({ children }) {
   };
   /** Scroll to a home-page section; from another page go home first. */
   const scrollToId = (id) => { const el = document.getElementById(id); if (el && loc.pathname === '/') el.scrollIntoView({ behavior: 'smooth' }); else navigate('/', { state: { scroll: id } }); };
+
+  useEffect(() => { LS.set('eldik-cart', cart); }, [cart]);
+  useEffect(() => { LS.set('eldik-fav', fav); }, [fav]);
 
   /* ---------- theme / lang ---------- */
   useEffect(() => {

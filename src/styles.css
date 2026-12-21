@@ -648,3 +648,24 @@ html{overflow-x:clip}
   .f-apply{min-height:46px}
 }
 @media(max-width:400px){.util .wrap>a:nth-child(2){display:none}}
+/* badges & favourite button always above the product photo */
+.pc .im .bdg,.pc .im .ia{z-index:3}
+.pc .im .bdg{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
+.pc .im .bdg span{box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.pc .im .ia{position:absolute;top:8px;right:8px}
+.pc .im .ia button{background:rgba(255,255,255,.92);box-shadow:0 4px 12px rgba(15,23,42,.18)}
+.pc .im .ia button.on{background:#fff;color:#ef4444}.pc .im .ia button.on svg{fill:#ef4444;stroke:#ef4444}
+.ip .im .tg{z-index:3;position:absolute;top:8px;left:8px}
+.fav-h{position:absolute;top:8px;right:8px;z-index:3;width:36px;height:36px;border-radius:10px;border:0;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#334155;cursor:pointer;box-shadow:0 4px 12px rgba(15,23,42,.18);transition:transform .2s}
+.fav-h .i{width:18px;height:18px}.fav-h:hover{transform:scale(1.08)}
+.fav-h.on{color:#ef4444}.fav-h.on svg{fill:#ef4444;stroke:#ef4444}
+.pc .im .ia button:active,.fav-h:active{transform:scale(.9)}
+/* favourites list */
+.fav-grid{display:grid;gap:10px}
+.fav-it{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
+.fav-th{width:64px;height:64px;border-radius:12px;background:radial-gradient(80% 70% at 50% 40%,#fff,#e6ecf8);display:grid;place-items:center;overflow:hidden}.fav-th img{width:90%;height:90%;object-fit:contain}.fav-th svg{width:90%;height:90%}
+.fav-bd{display:grid;gap:4px;min-width:0}.fav-bd b{font-size:14px;line-height:1.35}.fav-bd .pr{font-size:16px}
+.fav-act{display:flex;gap:6px;align-items:center}.fav-act .buy{margin:0;padding:0 12px;min-height:38px;white-space:nowrap}
+.fav-rm{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);display:grid;place-items:center;cursor:pointer}.fav-rm .i{width:16px}
+.fav-empty{display:grid;justify-items:center;gap:10px;padding:30px 10px;text-align:center}.fav-empty .i{width:40px;height:40px;opacity:.5}
+@media(max-width:560px){.fav-it{grid-template-columns:52px 1fr}.fav-th{width:52px;height:52px}.fav-act{grid-column:1/-1}.fav-act .buy{flex:1}}

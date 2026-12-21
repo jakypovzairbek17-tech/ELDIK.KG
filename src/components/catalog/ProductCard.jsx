@@ -17,7 +17,7 @@ export default function ProductCard({ p, i }) {
           {p.t === 'hit' && <span style={{ background: '#f59e0b', color: '#1a1204' }}>{t('Хит')}</span>}
         </div>
         <div className="ia">
-          <button className={S.fav.includes(i) ? 'on' : ''} aria-label={t('В избранное')} onClick={() => A.toggleFav(i)}><Icon n="heart" className="i" /></button>
+          <button className={S.fav.includes(p.a) ? 'on' : ''} aria-label={t('В избранное')} onClick={() => A.toggleFav(p.a)}><Icon n="heart" className="i" /></button>
         </div>
         {p.img ? <img className="pimg" src={p.img} alt={t(p.n)} loading="lazy" /> : <Raw html={svg(p.r)} />}
       </div>
@@ -26,8 +26,8 @@ export default function ProductCard({ p, i }) {
         <h3>{t(p.n)}</h3>
         <Link className="pc-cat" to={'/catalog?cat=' + encodeURIComponent(p.c)}>{t(p.c)}</Link>
         <div className="prw"><span className="pr">{fmt(p.pr)}</span>{p.old ? <span className="old">{fmt(p.old)}</span> : null}</div>
-        <button className={'buy' + (S.cart[i] ? ' in' : '')} onClick={(e) => A.toggleCart(i, e)}>
-          {S.cart[i] ? <><Icon n="check" className="i" style={{ width: 18 }} />{t('В корзине')}</> : <><Icon n="shopping-cart" className="i" style={{ width: 18 }} />{t('В корзину')}</>}
+        <button className={'buy' + (S.cart[p.a] ? ' in' : '')} onClick={(e) => A.toggleCart(p.a, e)}>
+          {S.cart[p.a] ? <><Icon n="check" className="i" style={{ width: 18 }} />{t('В корзине')}</> : <><Icon n="shopping-cart" className="i" style={{ width: 18 }} />{t('В корзину')}</>}
         </button>
       </div>
     </article>
