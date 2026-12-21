@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { useApp } from '../App.jsx';
-import { reduceMotion } from '../lib/util.js';
+import { useApp } from '@/context/AppContext.jsx';
+import { reduceMotion } from '@/lib/util.js';
 
 export default function Snow() {
   const ref = useRef(null);

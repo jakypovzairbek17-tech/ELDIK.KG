@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { formatKg } from '../lib/util.js';
+import { formatKg } from '@/lib/util.js';
 
 /** +996 менен башталган телефон талаасы: «+996» дайыма турат, сандар 3-3-3 болуп бөлүнөт. */
 export default function PhoneInput({ defaultValue, ...props }) {

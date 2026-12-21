@@ -1,0 +1,15 @@
+import { useApp } from '@/context/AppContext.jsx';
+import Icon from '@/components/ui/Icon.jsx';
+import PhoneInput from '@/components/ui/PhoneInput.jsx';
+import Snow from '@/components/ui/Snow.jsx';
+import { wa } from '@/lib/util.js';
+import { R, heroPhone } from '@/lib/renders.js';
+import { heroCam, heroAlarm, heroAcademy, heroPhones, promoRouter, promoKit } from '@/lib/heroArt.js';
+import { GIS_URL } from '@/constants.js';
+import { LangSwitch, NavLinks, MegaNav, MegaPan, Dots, ProdTabs, ProductList, PhoneCards, BrandTabs, KindTabs, ModelList, BudgetChips, CatList, NewsList, CartItems, CartTotal, CalcRows, OrderList, FavList, VerifyForm, MapCard } from '@/components/widgets';
+
+export default function Chrome() {
+  // eslint-disable-next-line no-unused-vars
+  const { S, A, t } = useApp();
+  return (<><div id="prog"></div><button id="toTop" aria-label={t("Наверх")} onClick={()=>window.scrollTo({top:0,behavior:"smooth"})}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 15 6-6 6 6"/></svg></button><div id="splash" aria-hidden="true"><div className="sp-in"><span className="m"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg></span><b>{t("ELDIK")}<span>{t(".KG")}</span></b><small>{t("Кыргыз коопсуздук системасы")}</small><i></i></div></div><Snow/><svg width="0" height="0" style={{"position":"absolute"}} aria-hidden="true"><defs><linearGradient id="wV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff"/><stop offset=".55" stopColor="#eef1f5"/><stop offset="1" stopColor="#c3cad5"/></linearGradient><linearGradient id="wH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#bfc6d1"/><stop offset=".3" stopColor="#fff"/><stop offset=".7" stopColor="#eef1f5"/><stop offset="1" stopColor="#aab2bf"/></linearGradient><linearGradient id="dV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a4252"/><stop offset="1" stopColor="#11151c"/></linearGradient><linearGradient id="dH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#151a22"/><stop offset=".35" stopColor="#3b4454"/><stop offset="1" stopColor="#12161d"/></linearGradient><radialGradient id="ln" cx=".4" cy=".35" r=".7"><stop offset="0" stopColor="#7fb2ff"/><stop offset=".3" stopColor="#2f5fc8"/><stop offset="1" stopColor="#05070b"/></radialGradient><radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#fff" stopOpacity=".9"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></radialGradient><radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#0b1020" stopOpacity=".35"/><stop offset="1" stopColor="#0b1020" stopOpacity="0"/></radialGradient><radialGradient id="smk" cx=".45" cy=".3" r=".75"><stop offset="0" stopColor="#7d8aa3" stopOpacity=".95"/><stop offset=".6" stopColor="#26324a"/><stop offset="1" stopColor="#0b0e13"/></radialGradient></defs></svg></>);
+}

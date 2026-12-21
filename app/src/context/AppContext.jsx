@@ -1,16 +1,19 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { supabase } from './lib/supabase.js';
-import InfoPanel from './components/InfoPanel.jsx';
-import AccPanel from './components/AccPanel.jsx';
-import AdminPage from './components/AdminPage.jsx';
-import { translate, addTranslations } from './lib/i18n.js';
-import { LS, wa, fmt, phoneOk, reduceMotion } from './lib/util.js';
-import { P0, IPD, SMD, RDD } from './data/catalog.js';
-import { R } from './lib/renders.js';
-import { BUDGETS } from './components/Dyn.jsx';
-import useEffects from './useEffects.js';
-import * as X from './components/Sections.jsx';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { supabase } from '@/services/supabase.js';
+import { translate, addTranslations } from '@/lib/i18n.js';
+import { LS, wa, fmt, phoneOk, reduceMotion } from '@/lib/util.js';
+import { P0, IPD, SMD, RDD } from '@/data/catalog.js';
+import { R } from '@/lib/renders.js';
+import { BUDGETS } from '@/constants.js';
+import { BASENAME } from '@/app/base.js';
+import useDecor from '@/hooks/useDecor.js';
 
+/**
+ * AppContext — the store-front state (catalog, cart, favourites, auth, UI flags)
+ * and the actions that change it. Routing is handled by react-router; this
+ * provider only reacts to the current location.
+ */
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
 
@@ -32,7 +35,11 @@ const authErr = (e) => {
   return m;
 };
 
-export default function App() {
+const AUTH_PATHS = ['/login', '/register', '/reset'];
+
+export function AppProvider({ children }) {
+  const loc = useLocation();
+  const navigate = useNavigate();
   /* ---------- state ---------- */
   const [lang, setLangS] = useState(() => LS.get('eldik-lang', 'ru'));
   const [theme, setThemeS] = useState(() => LS.get('eldik-theme', 'dark'));
@@ -60,8 +67,7 @@ export default function App() {
   const [userVer, setUserVer] = useState(0);
   const [orders, setOrders] = useState(() => LS.get('eldik-orders', []));
   const [sess, setSess] = useState(null);
-  const [admin, setAdmin] = useState(() => location.hash === '#admin');
-  const [authOpen, setAuthOpen] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
   const [authMode, setAuthModeS] = useState('login');
   const [showPw, setShowPw] = useState(false);
   const [apMsg, setApMsg] = useState({ text: '', ok: false });
@@ -160,31 +166,26 @@ export default function App() {
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((ev, s) => {
-      setSess(s);
-      if (ev === 'PASSWORD_RECOVERY') { setAuthOpen(true); setAuthModeS('reset'); }
+      setSess(s); setAuthReady(true);
+      if (ev === 'PASSWORD_RECOVERY') navigate('/reset');
       if (s && (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION')) setTimeout(() => loadAccount(s), 0);
     });
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  /* ---------- hash routing for the login page ---------- */
+  /* ---------- route → UI state ---------- */
+  const path = loc.pathname;
+  const authOpen = AUTH_PATHS.includes(path);
   useEffect(() => {
-    const route = () => {
-      const h = location.hash;
-      setAdmin(h === '#admin');
-      if (h === '#admin') { setAuthOpen(false); setOv(null); return; }
-      if (h === '#login' || h === '#register') {
-        if (sessRef.current) { history.replaceState(null, '', location.pathname); setAuthOpen(false); return; }
-        setAuthOpen(true); setAuthModeS(h.slice(1)); setApMsg({ text: '', ok: false }); scrollTo(0, 0);
-      } else if (h === '#account') { setAuthOpen(false); setOv('prof'); }
-      else { if (h !== '#reset') setAuthOpen(false); setOv((o) => (o === 'prof' ? null : o)); }
-    };
-    route();
-    addEventListener('hashchange', route);
-    return () => removeEventListener('hashchange', route);
-  }, []);
+    if (AUTH_PATHS.includes(path)) {
+      if (sessRef.current && path !== '/reset') { navigate('/', { replace: true }); return; }
+      setAuthModeS(path.slice(1)); setApMsg({ text: '', ok: false }); scrollTo(0, 0);
+    }
+    if (path.startsWith('/account')) { setOv('prof'); setView(path.split('/')[2] || 'me'); setMeOk(''); scrollTo(0, 0); }
+    else setOv((o) => (o === 'prof' ? null : o));
+  }, [path]);
   useEffect(() => { document.body.style.overflow = authOpen || ov === 'prof' ? 'hidden' : ''; }, [authOpen, ov]);
-  useEffect(() => { if (sess && sessionStorage.getItem('eldik-after') === 'admin') { sessionStorage.removeItem('eldik-after'); location.hash = 'admin'; } }, [sess]);
+  useEffect(() => { if (sess && sessionStorage.getItem('eldik-after') === 'admin') { sessionStorage.removeItem('eldik-after'); navigate('/admin'); } }, [sess]);
 
   /* ---------- hero slider ---------- */
   const showSlide = (i) => { const sl = slidesRef.current; if (!sl) return; const n = sl.children.length; const c = (i + n) % n; sl.scrollTo({ left: sl.clientWidth * c, behavior: 'smooth' }); };
@@ -196,7 +197,7 @@ export default function App() {
   useEffect(() => { const sl = slidesRef.current; if (sl) [...sl.children].forEach((x, i) => x.classList.toggle('on', i === slide)); }, [slide]);
 
   /* ---------- decorative effects ---------- */
-  useEffects(admin);
+  useDecor(path);
 
   /* ---------- actions ---------- */
   const A = {
@@ -233,8 +234,8 @@ export default function App() {
     },
     qty: (k, d) => setCart((c) => { const n = { ...c }; n[k] = (n[k] || 0) + d; if (n[k] < 1) delete n[k]; return n; }),
     open: (x) => setOv(x),
-    prof: (v) => { setView(v); setOv('prof'); setMeOk(''); if (location.hash !== '#account') history.pushState(null, '', '#account'); scrollTo(0, 0); },
-    closeOv: () => { setOv(null); if (location.hash === '#account') history.replaceState(null, '', location.pathname + location.search); },
+    prof: (v) => navigate('/account/' + v),
+    closeOv: () => { if (path.startsWith('/account')) navigate('/'); else setOv(null); },
     ovClick: (e) => { if (e.target === e.currentTarget) setOv(null); },
     order: () => {
       const ks = Object.keys(cart);
@@ -290,9 +291,10 @@ export default function App() {
     },
     /* auth */
     AM: () => AM[authMode],
-    login: () => { if (sess) { setView('me'); setOv('prof'); } else location.hash = 'login'; },
-    authMode: (m) => { history.replaceState(null, '', '#' + m); setAuthModeS(m); setApMsg({ text: '', ok: false }); },
-    closeAuth: () => { history.replaceState(null, '', location.pathname); setAuthOpen(false); },
+    login: () => navigate(sess ? '/account/me' : '/login'),
+    go_: (to) => navigate(to),
+    authMode: (m) => navigate('/' + m, { replace: true }),
+    closeAuth: () => navigate('/', { replace: true }),
     authSubmit: async (e) => {
       e.preventDefault();
       const f = e.currentTarget.elements, m = authMode;
@@ -314,7 +316,7 @@ export default function App() {
           if (error) throw error;
           say('Готово!', true); setTimeout(() => A.closeAuth(), 400);
         } else if (m === 'register') {
-          const { data, error } = await supabase.auth.signUp({ email: em, password: pw, options: { data: { full_name: f.apName.value.trim(), phone: phoneOk(ph) ? ph : '' }, emailRedirectTo: location.origin + location.pathname } });
+          const { data, error } = await supabase.auth.signUp({ email: em, password: pw, options: { data: { full_name: f.apName.value.trim(), phone: phoneOk(ph) ? ph : '' }, emailRedirectTo: location.origin + BASENAME + '/' } });
           if (error) throw error;
           if (data.session) { say('Аккаунт создан!', true); setTimeout(() => A.closeAuth(), 500); }
           else { setPendingEmail(em); setAuthModeS('verify'); say('', true); }
@@ -343,7 +345,7 @@ export default function App() {
     forgot: async () => {
       const em = (document.getElementById('apEmail')?.value || '').trim();
       if (!/^\S+@\S+\.\S+$/.test(em)) return setApMsg({ text: 'Введите email, и мы пришлём ссылку для сброса', ok: false });
-      const { error } = await supabase.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname + '#reset' }).catch((e) => ({ error: e }));
+      const { error } = await supabase.auth.resetPasswordForEmail(em, { redirectTo: location.origin + BASENAME + '/reset' }).catch((e) => ({ error: e }));
       setApMsg(error ? { text: authErr(error), ok: false } : { text: (lang === 'en' ? 'Reset link sent to ' : lang === 'ky' ? 'Сырсөздү алмаштыруу шилтемеси жөнөтүлдү: ' : 'Ссылка для сброса пароля отправлена на ') + em, ok: true });
     },
     logout: async () => { await supabase.auth.signOut().catch(() => {}); saveUser({}); setOrders([]); LS.set('eldik-orders', []); A.closeOv(); },
@@ -357,7 +359,7 @@ export default function App() {
 
   const S = {
     lang, theme, snowOn, mega, mi, qInput, q, filt, tab, P, phones, cart, fav, brk, ipk, bud, ov, view, calc, msg, subOk, meOk,
-    user, userVer, orders, sess, authOpen, authMode, showPw, apMsg, slide, db,
+    user, userVer, orders, sess, authReady, authOpen, authMode, showPw, apMsg, slide, db,
     favCount: fav.length,
     cartCount: Object.values(cart).reduce((s, n) => s + n, 0),
     userLbl: sess ? (user.n || sess.user.email || '').split(/[ @]/)[0] : user.n ? user.n.split(' ')[0] : '',
@@ -367,42 +369,13 @@ export default function App() {
   /* close mega menu on outside click, Esc closes overlays */
   useEffect(() => {
     const onDoc = (e) => { if (!e.target.closest('#mega,#catBtn')) setMega(false); };
-    const onKey = (e) => { if (e.key === 'Escape') { setMega(false); setOv(null); if (location.hash === '#account') history.replaceState(null, '', location.pathname + location.search); } };
+    const onKey = (e) => { if (e.key === 'Escape') { setMega(false); setOv(null); if (location.pathname.replace(BASENAME, '').startsWith('/account')) navigate('/'); } };
     document.addEventListener('click', onDoc); document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('click', onDoc); document.removeEventListener('keydown', onKey); };
   }, []);
 
   const value = useMemo(() => ({ S, A, t }), [S, A, t]);
-  return (
-    <Ctx.Provider value={value}>
-      {admin ? <AdminPage sess={sess} /> : <>
-      <X.Chrome />
-      <X.Header />
-      <X.Hero />
-      <X.Benefits />
-      <X.Delivery />
-      <X.NewYear />
-      <X.Brands />
-      <X.Catalog />
-      <X.Phones />
-      <X.Categories />
-      <X.Accessories />
-      <X.Sell />
-      <X.Solutions />
-      <X.News />
-      <X.Faq />
-      <X.Address />
-      <X.Consult />
-      <X.Footer />
-      <X.CartPanel />
-      <X.CalcPanel />
-      <InfoPanel />
-      <AccPanel />
-      <X.AuthPage />
-      <X.ProfilePanel />
-      </>}
-    </Ctx.Provider>
-  );
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
 function flyToCart(btn) {

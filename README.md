@@ -50,3 +50,44 @@ git add index.html && git commit -m "Update site" && git push
 - Долбоор: eldik-kg (Франкфурт)
 - Таблицалар: products, phones, orders, leads, profiles
 - Бааны өзгөртүү: supabase.com → eldik-kg → Table Editor → products / phones
+
+## Архитектура (React 18 + React Router 6 + Vite)
+
+```
+app/src/
+├─ main.jsx                 # BrowserRouter (сайтта) / MemoryRouter (файлдан ачканда)
+├─ app/
+│  ├─ App.jsx               # Маршруттар (Routes)
+│  └─ base.js               # basename: /ELDIK.KG же домен
+├─ context/AppContext.jsx   # Дүкөндүн абалы: каталог, корзина, кирүү, тил, тема
+├─ pages/                   # Барактар: HomePage, AuthPage, AccountPage, NotFoundPage
+├─ components/
+│  ├─ layout/               # Chrome (заставка), Header, Footer
+│  ├─ sections/             # Башкы барактын бөлүмдөрү (Hero, Catalog, Phones…)
+│  ├─ panels/               # Корзина, калькулятор, кирүү, кабинет, аксессуарлар, маалымат
+│  ├─ widgets/              # Майда бөлүктөр (ProductList, ModelList, MapCard…)
+│  └─ ui/                   # Icon, PhoneInput, Snow, Raw
+├─ features/admin/          # Админ панель
+│  ├─ AdminLayout.jsx       # Корголгон каркас + меню (NavLink)
+│  ├─ pages/                # Dashboard, Products, Phones, Orders, Leads
+│  ├─ components/           # UI (Modal, Photo, Help, Toasts) жана диаграммалар
+│  ├─ api.js                # Supabase + сүрөт жүктөө
+│  └─ constants.js
+├─ services/supabase.js     # Supabase кардары
+├─ hooks/useDecor.js        # Анимациялар
+├─ lib/                     # i18n, util, renders, heroArt
+├─ data/catalog.js          # Офлайн запастык маалымат
+└─ constants.js
+```
+
+### Маршруттар
+| URL | Барак |
+|---|---|
+| `/` | Башкы бет (дүкөн) |
+| `/login`, `/register`, `/reset` | Кирүү / катталуу / сырсөз |
+| `/account/:view` | Жеке кабинет (me, orders, fav, delivery…) |
+| `/admin` | Админ: башкы бет |
+| `/admin/products`, `/admin/phones`, `/admin/orders`, `/admin/leads` | Админ бөлүмдөрү |
+| `*` | 404 |
+
+GitHub Pages'те терең шилтемелер (`/ELDIK.KG/admin/products`) `404.html` аркылуу иштейт — ал `index.html`дин көчүрмөсү (`npm run build:pages` өзү жасайт). Эски `#admin`, `#login` шилтемелери жаңы маршруттарга өзү багытталат.

@@ -1,6 +1,6 @@
-import { useApp } from '../App.jsx';
-import Icon from './Icon.jsx';
-import { wa } from '../lib/util.js';
+import { useApp } from '@/context/AppContext.jsx';
+import Icon from '@/components/ui/Icon.jsx';
+import { wa } from '@/lib/util.js';
 
 const PHONE = '+996 505 080 817';
 const MAIL = 'jakypovzairbek17@gmail.com';

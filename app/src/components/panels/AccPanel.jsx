@@ -1,6 +1,6 @@
-import { useApp } from '../App.jsx';
-import Icon from './Icon.jsx';
-import { fmt } from '../lib/util.js';
+import { useApp } from '@/context/AppContext.jsx';
+import Icon from '@/components/ui/Icon.jsx';
+import { fmt } from '@/lib/util.js';
 
 export const ACC_SUBS = {
   case: ['Чехолдор', 'smartphone'],

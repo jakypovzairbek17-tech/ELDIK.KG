@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { reduceMotion } from './lib/util.js';
+import { reduceMotion } from '@/lib/util.js';
 
 const PH = {
   ru: ['Wi‑Fi камера 3 объектив', 'iPhone 17 Pro', 'Камера на солнечной панели', 'Galaxy A56', 'Видеорегистратор 8 каналов', 'Redmi Note 15'],
@@ -9,7 +9,7 @@ const PH = {
 
 /** Сайттын кооздук анимациялары: заставка, прокрутка тилкеси, толкун, жарык, пайда болуу, жазылып жаткан издөө. */
 let splashSeen = false;
-export default function useEffects(key) {
+export default function useDecor(key) {
   useEffect(() => {
     const still = reduceMotion();
     const timers = [];
