@@ -352,7 +352,7 @@ function Dashboard({ go }) {
   return (
     <div className="dash">
       <section className="card guide">
-        <div className="card-h"><div><b>👋 Кош келиңиз! Админ панель ушундай иштейт</b><small>Сол жактагы менюдан бөлүмдү тандаңыз (телефондо — ☰ баскычы)</small></div></div>
+        <div className="card-h"><div><b>👋 Кош келиңиз!</b><small>Сол жактагы менюдан бөлүмдү тандаңыз (телефондо — ☰ баскычы)</small></div></div>
         <div className="g-steps">
           <button onClick={() => go('products')}><span>📦</span><b>Товарлар</b><small>Камера, роутер ж.б. кошуу, баасын өзгөртүү, сүрөт жүктөө, өчүрүү</small></button>
           <button onClick={() => go('phones')}><span>📱</span><b>Телефондор</b><small>iPhone, Samsung, Redmi моделдери жана баалары</small></button>
