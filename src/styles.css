@@ -676,3 +676,7 @@ html{overflow-x:clip}
 /* phone photos sized like camera cards */
 .ip .im{aspect-ratio:1/.86}
 .ip .im .pimg{left:14%;top:12%;width:72%;height:76%}
+/* smaller favourite (heart) buttons */
+.pc .im .ia button,.fav-h{width:28px!important;height:28px!important;border-radius:8px!important;padding:0!important;display:grid;place-items:center}
+.pc .im .ia button .i,.pc .im .ia button svg,.fav-h .i{width:14px!important;height:14px!important}
+.pc .im .ia,.fav-h{top:7px!important;right:7px!important}
