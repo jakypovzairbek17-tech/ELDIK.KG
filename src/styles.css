@@ -669,3 +669,7 @@ html{overflow-x:clip}
 .fav-rm{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);display:grid;place-items:center;cursor:pointer}.fav-rm .i{width:16px}
 .fav-empty{display:grid;justify-items:center;gap:10px;padding:30px 10px;text-align:center}.fav-empty .i{width:40px;height:40px;opacity:.5}
 @media(max-width:560px){.fav-it{grid-template-columns:52px 1fr}.fav-th{width:52px;height:52px}.fav-act{grid-column:1/-1}.fav-act .buy{flex:1}}
+/* phone model photos: smaller, centred, never spill out of the card */
+.ip .im{overflow:hidden}
+.ip .im .pimg{left:15%;top:10%;width:70%;height:78%}
+.ip:hover .im .pimg{transform:scale(1.04)}
