@@ -39,7 +39,7 @@ export default function CheckoutModal({ keys, onClose, onDone }) {
     setBusy(false);
     if (error) return setErr(/fetch|network/i.test(error.message) ? t('Нет связи с сервером. Попробуйте ещё раз.') : error.message);
     A.saveContacts({ n: name, p: phone, c: city, a: address });
-    A.orderPlaced({ id: data, total, items: payload.items });
+    A.orderPlaced({ id: data, ...payload });
     setDone({ id: data, ...payload });
     onDone && onDone(keys);
   };

@@ -8,7 +8,13 @@ import { CATS, SUBS, TAGS, BRANDS, KINDS, OST, LST, som, dt, waLink, PALETTE } f
 export default function OrdersPage() {
   const [rows, setRows] = useState(null); const [st, setSt] = useState(''); const [msg, setMsg] = useState('');
   const load = async () => { const { data, error } = await supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(300); setRows(error ? [] : data); if (error) setMsg(error.message); };
-  useEffect(() => { load(); }, []);
+  const [img, setImg] = useState({});
+  useEffect(() => {
+    load();
+    Promise.all([supabase.from('products').select('sku,image_url'), supabase.from('phones').select('model,image_url')]).then(([a, b]) => {
+      const m = {}; (a.data || []).forEach((x) => { if (x.image_url) m[x.sku] = x.image_url; }); (b.data || []).forEach((x) => { if (x.image_url) m[x.model] = x.image_url; }); setImg(m);
+    });
+  }, []);
   const list = (rows || []).filter((r) => !st || r.status === st);
   const setStatus = async (r, s) => { const { error } = await supabase.from('orders').update({ status: s }).eq('id', r.id); if (error) { setMsg(error.message); toast('Сакталган жок', 1); } else { toast('Заказдын абалы өзгөрдү'); load(); } };
   return (
@@ -29,7 +35,7 @@ export default function OrdersPage() {
             <small className="ad-muted">{[r.city, r.address].filter(Boolean).join(', ') || 'Дарек жок'}</small>
             <div className="ad-tags"><span className={'pill ' + (r.delivery === 'pickup' ? 'st-confirmed' : 'st-new')}>{r.delivery === 'pickup' ? 'Өзү алып кетет' : 'Жеткирүү'}</span><span className={'pill ' + (r.payment === 'qr' ? 'st-shipped' : 'st-done')}>{r.payment === 'qr' ? 'QR-код' : 'Накталай'}</span></div>
             {r.comment ? <small>Комментарий: {r.comment}</small> : null}
-            <ul className="ad-items">{(r.items || []).map((it, i) => <li key={i}>{it.name} × {it.qty} — {som(it.price * it.qty)}</li>)}</ul>
+            <ul className="ad-oitems">{(r.items || []).map((it, i) => <li key={i}><span className="ad-oth">{img[it.sku] ? <img src={img[it.sku]} alt="" /> : <I n="package" s={18} />}</span><span className="ad-on">{it.name}</span><span className="ad-muted">× {it.qty}</span><b>{som(it.price * it.qty)}</b></li>)}</ul>
             <b>Жалпы: {som(r.total)}</b>
           </div>
         ))}

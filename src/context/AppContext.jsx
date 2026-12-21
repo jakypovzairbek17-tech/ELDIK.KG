@@ -37,6 +37,14 @@ const authErr = (e) => {
 
 const AUTH_PATHS = ['/login', '/register', '/reset'];
 
+/** Normalise an order (from the database or just placed) for the order history. */
+const mapOrder = (o) => ({
+  no: o.id, d: new Date(o.created_at).toLocaleDateString('ru-RU'), t: o.total, status: o.status || 'new',
+  name: o.customer_name ?? o.name ?? '', phone: o.phone || '', city: o.city || '', address: o.address || '',
+  delivery: o.delivery || 'delivery', payment: o.payment || 'cash', comment: o.comment || '',
+  i: (o.items || []).map((x) => ({ sku: x.sku, n: x.name, q: x.qty, p: x.price })),
+});
+
 export function AppProvider({ children }) {
   const loc = useLocation();
   const navigate = useNavigate();
@@ -164,8 +172,8 @@ export function AppProvider({ children }) {
     } catch { /* offline */ }
     saveUser(u);
     try {
-      const { data } = await supabase.from('orders').select('created_at,total,items').order('created_at', { ascending: false }).limit(50);
-      if (data?.length) setOrders(data.map((o) => ({ d: new Date(o.created_at).toLocaleDateString('ru-RU'), t: o.total, i: (o.items || []).map((x) => ({ n: x.name, q: x.qty })) })).reverse());
+      const { data } = await supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(50);
+      if (data?.length) setOrders(data.map(mapOrder).reverse());
     } catch { /* offline */ }
   };
 
@@ -240,7 +248,7 @@ export function AppProvider({ children }) {
     removeFromCart: (k) => setCart((c) => { const n = { ...c }; delete n[k]; return n; }),
     setQty: (k, v) => setCart((c) => (c[k] ? { ...c, [k]: Math.max(1, Math.min(999, v)) } : c)),
     saveContacts: (u) => saveUser({ ...user, ...u }),
-    orderPlaced: ({ id, total, items }) => { const no = [...orders, { d: new Date().toLocaleDateString('ru-RU'), t: total, no: id, i: items.map((x) => ({ n: x.name, q: x.qty })) }]; setOrders(no); LS.set('eldik-orders', no); },
+    orderPlaced: (o) => { const no = [...orders, mapOrder({ ...o, created_at: new Date().toISOString(), status: 'new' })]; setOrders(no); LS.set('eldik-orders', no); },
     qty: (k, d) => setCart((c) => { const n = { ...c }; n[k] = (n[k] || 0) + d; if (n[k] < 1) delete n[k]; return n; }),
     open: (x) => setOv(x),
     prof: (v) => navigate('/account/' + v),
