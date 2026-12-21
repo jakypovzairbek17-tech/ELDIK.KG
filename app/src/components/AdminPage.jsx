@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { CAT } from '../data/catalog.js';
 
-const CATS = CAT.map((c) => c[0]);
+const CATS = [...CAT.map((c) => c[0]), 'Аксессуары'].filter((v, i, a) => a.indexOf(v) === i);
+const SUBS = [['case', 'Чехолдор'], ['glass', 'Коргоочу айнек'], ['charger', 'Кубаттагычтар'], ['headphones', 'Кулакчындар'], ['cable', 'Кабелдер'], ['powerbank', 'Повербанктар']];
 const TAGS = [['', '—'], ['hit', 'Хит'], ['new', 'Жаңы'], ['sale', 'Арзандатуу']];
 const BRANDS = [['ip', 'iPhone'], ['sm', 'Samsung'], ['rd', 'Redmi / Xiaomi']];
 const KINDS = [['base', 'Жөнөкөй'], ['pro', 'Pro'], ['max', 'Pro Max / Ultra']];
@@ -85,7 +86,7 @@ function ProductForm({ row, onSaved, onClose }) {
     if (!f.name_ru.trim() || !f.price) { setErr('Атын жана баасын жазыңыз'); return; }
     if (f.image_url && !/^https:\/\//.test(f.image_url)) { setErr('Сүрөттүн шилтемеси https:// менен башталышы керек'); return; }
     setBusy(true);
-    const d = { name_ru: f.name_ru.trim(), name_ky: f.name_ky?.trim() || null, name_en: f.name_en?.trim() || null, category: f.category, price: parseInt(f.price, 10), old_price: f.old_price ? parseInt(f.old_price, 10) : null, tag: f.tag || null, in_stock: !!f.in_stock, active: !!f.active, image_url: f.image_url || null, render: f.render || 'cube' };
+    const d = { name_ru: f.name_ru.trim(), name_ky: f.name_ky?.trim() || null, name_en: f.name_en?.trim() || null, category: f.category, price: parseInt(f.price, 10), old_price: f.old_price ? parseInt(f.old_price, 10) : null, tag: f.tag || null, in_stock: !!f.in_stock, active: !!f.active, image_url: f.image_url || null, render: f.render || 'cube', sub: f.category === 'Аксессуары' ? (f.sub || 'case') : null };
     let r;
     if (row?.id) r = await supabase.from('products').update(d).eq('id', row.id);
     else r = await supabase.from('products').insert({ ...d, sku: 'ED-' + Date.now().toString().slice(-6), sort: 999 });
@@ -100,6 +101,7 @@ function ProductForm({ row, onSaved, onClose }) {
         <label>Аты (кыргызча)<input className="ad-in" value={f.name_ky || ''} onChange={set('name_ky')} placeholder="бош калтырса — орусчасы чыгат" /></label>
         <label>Аты (англисче)<input className="ad-in" value={f.name_en || ''} onChange={set('name_en')} placeholder="бош калтырса болот" /></label>
         <label>Категория<select className="ad-in" value={f.category} onChange={set('category')}>{CATS.map((c) => <option key={c}>{c}</option>)}</select></label>
+        {f.category === 'Аксессуары' ? <label>Аксессуардын түрү<select className="ad-in" value={f.sub || 'case'} onChange={set('sub')}>{SUBS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select><small className="hint">Сайттагы «Аксессуарлар» бөлүмүндө ушул баскыч басылганда чыгат</small></label> : null}
         <div className="ad-2">
           <label>Баасы, сом *<input className="ad-in" type="number" min="0" value={f.price} onChange={set('price')} required /></label>
           <label>Эски баасы<input className="ad-in" type="number" min="0" value={f.old_price || ''} onChange={set('old_price')} placeholder="бош калтырса болот" /><small className="hint">Жазсаңыз, сайтта сызылып, арзандатуу (−%) көрсөтүлөт</small></label>
@@ -135,7 +137,7 @@ function Products() {
         {list.map((r) => (
           <div className={'ad-row' + (r.active ? '' : ' off')} key={r.id}>
             <div className="ad-th">{r.image_url ? <img src={r.image_url} alt="" loading="lazy" /> : <span>—</span>}</div>
-            <div className="ad-info"><b>{r.name_ru}</b><small>{r.category} · {r.sku}{r.tag ? ' · ' + (TAGS.find((t) => t[0] === r.tag)?.[1] || r.tag) : ''}</small>
+            <div className="ad-info"><b>{r.name_ru}</b><small>{r.category}{r.sub ? ' › ' + (SUBS.find((x) => x[0] === r.sub)?.[1] || r.sub) : ''} · {r.sku}{r.tag ? ' · ' + (TAGS.find((t) => t[0] === r.tag)?.[1] || r.tag) : ''}</small>
               <div className="ad-price">{som(r.price)}{r.old_price ? <s>{som(r.old_price)}</s> : null}</div></div>
             <div className="ad-acts">
               <label className="ad-sw" title="Белгини алсаңыз — «Под заказ» болуп калат"><input type="checkbox" checked={r.in_stock} onChange={(e) => patch(r, { in_stock: e.target.checked })} /> Сатыкта бар</label>

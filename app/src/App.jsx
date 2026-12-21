@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { supabase } from './lib/supabase.js';
 import InfoPanel from './components/InfoPanel.jsx';
+import AccPanel from './components/AccPanel.jsx';
 import AdminPage from './components/AdminPage.jsx';
 import { translate, addTranslations } from './lib/i18n.js';
 import { LS, wa, fmt, phoneOk, reduceMotion } from './lib/util.js';
@@ -127,7 +128,7 @@ export default function App() {
           const tr = {};
           setP(pr.data.map((x) => {
             if (x.name_en || x.name_ky) tr[x.name_ru] = [x.name_ru, x.name_en || x.name_ru, x.name_ky || x.name_ru];
-            return { n: x.name_ru, c: x.category, pr: x.price, old: x.old_price || 0, r: R[x.render] ? x.render : 'cube', s: x.in_stock ? 1 : 0, t: x.tag || '', a: x.sku, img: x.image_url || '' };
+            return { n: x.name_ru, c: x.category, pr: x.price, old: x.old_price || 0, r: R[x.render] ? x.render : 'cube', s: x.in_stock ? 1 : 0, t: x.tag || '', a: x.sku, img: x.image_url || '', sub: x.sub || '' };
           }));
           addTranslations(tr);
         }
@@ -396,6 +397,7 @@ export default function App() {
       <X.CartPanel />
       <X.CalcPanel />
       <InfoPanel />
+      <AccPanel />
       <X.AuthPage />
       <X.ProfilePanel />
       </>}
