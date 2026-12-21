@@ -237,6 +237,10 @@ export function AppProvider({ children }) {
       setCart((c) => { const n = { ...c }; if (n[i]) delete n[i]; else n[i] = 1; return n; });
       if (adding && e && !reduceMotion()) flyToCart(e.currentTarget);
     },
+    removeFromCart: (k) => setCart((c) => { const n = { ...c }; delete n[k]; return n; }),
+    setQty: (k, v) => setCart((c) => (c[k] ? { ...c, [k]: Math.max(1, Math.min(999, v)) } : c)),
+    saveContacts: (u) => saveUser({ ...user, ...u }),
+    orderPlaced: ({ id, total, items }) => { const no = [...orders, { d: new Date().toLocaleDateString('ru-RU'), t: total, no: id, i: items.map((x) => ({ n: x.name, q: x.qty })) }]; setOrders(no); LS.set('eldik-orders', no); },
     qty: (k, d) => setCart((c) => { const n = { ...c }; n[k] = (n[k] || 0) + d; if (n[k] < 1) delete n[k]; return n; }),
     open: (x) => setOv(x),
     prof: (v) => navigate('/account/' + v),

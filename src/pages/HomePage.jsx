@@ -18,7 +18,6 @@ import News from '@/components/sections/News.jsx';
 import Faq from '@/components/sections/Faq.jsx';
 import Address from '@/components/sections/Address.jsx';
 import Consult from '@/components/sections/Consult.jsx';
-import CartPanel from '@/components/panels/CartPanel.jsx';
 import CalcPanel from '@/components/panels/CalcPanel.jsx';
 import InfoPanel from '@/components/panels/InfoPanel.jsx';
 import AccPanel from '@/components/panels/AccPanel.jsx';
@@ -55,7 +54,6 @@ export default function HomePage() {
         <Consult />
       </main>
       <Footer />
-      <CartPanel />
       <CalcPanel />
       <InfoPanel />
       <AccPanel />

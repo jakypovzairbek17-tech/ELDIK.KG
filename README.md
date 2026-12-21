@@ -16,12 +16,13 @@ ELDIK.KG/
 │  │  └─ base.js                 basename: /ELDIK.KG же өз домен
 │  ├─ context/
 │  │  └─ AppContext.jsx          Дүкөндүн абалы: каталог, корзина, кирүү, тил, тема
-│  ├─ pages/                     HomePage, CatalogPage, AuthPage, AccountPage, NotFoundPage
+│  ├─ pages/                     HomePage, CatalogPage, CartPage, AuthPage, AccountPage, NotFoundPage
 │  ├─ components/
 │  │  ├─ layout/                 Chrome (заставка), Header, Footer
 │  │  ├─ sections/               Hero, Catalog, Phones, Accessories, Delivery… (ар бири өз файлында)
 │  │  ├─ panels/                 CartPanel, CalcPanel, AuthView, AccountView, InfoPanel, AccPanel
 │  │  ├─ catalog/                ProductCard
+│  │  ├─ checkout/               CheckoutModal (заказ → Supabase RPC place_order)
 │  │  ├─ widgets/                ProductList, ModelList, PhoneCards, MapCard… (ар бири өз файлында)
 │  │  └─ ui/                     Icon, PhoneInput, Snow, Raw
 │  ├─ features/
@@ -50,6 +51,7 @@ ELDIK.KG/
 |---|---|
 | `/` | Башкы бет (дүкөн) |
 | `/catalog?cat=&sub=&q=&tag=&sort=&min=&max=&stock=1` | Каталог: чыпкалар, издөө, иреттөө (URL'де сакталат) |
+| `/cart` | Себет: тандоо, саны, заказ берүү (жеткирүү/өзү алып кетүү, QR/накталай) |
 | `/login`, `/register`, `/reset` | Кирүү / катталуу / сырсөз |
 | `/account/:view` | Жеке кабинет (me, orders, fav, delivery…) |
 | `/admin` | Админ: башкы бет |

@@ -7,7 +7,6 @@ import { ACC_SUBS } from '@/components/panels/AccPanel.jsx';
 import Chrome from '@/components/layout/Chrome.jsx';
 import Header from '@/components/layout/Header.jsx';
 import Footer from '@/components/layout/Footer.jsx';
-import CartPanel from '@/components/panels/CartPanel.jsx';
 import CalcPanel from '@/components/panels/CalcPanel.jsx';
 import InfoPanel from '@/components/panels/InfoPanel.jsx';
 import ProductCard from '@/components/catalog/ProductCard.jsx';
@@ -137,7 +136,6 @@ export default function CatalogPage() {
         </div>
       </main>
       <Footer />
-      <CartPanel />
       <CalcPanel />
       <InfoPanel />
     </>

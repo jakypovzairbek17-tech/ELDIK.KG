@@ -27,6 +27,8 @@ export default function OrdersPage() {
               <select className="ad-in sm" value={r.status} onChange={(e) => setStatus(r, e.target.value)}>{OST.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
             <div>{r.customer_name || 'Аты жок'} · {r.phone ? <a href={waLink(r.phone)} target="_blank" rel="noopener">{r.phone}</a> : '—'}</div>
             <small className="ad-muted">{[r.city, r.address].filter(Boolean).join(', ') || 'Дарек жок'}</small>
+            <div className="ad-tags"><span className={'pill ' + (r.delivery === 'pickup' ? 'st-confirmed' : 'st-new')}>{r.delivery === 'pickup' ? 'Өзү алып кетет' : 'Жеткирүү'}</span><span className={'pill ' + (r.payment === 'qr' ? 'st-shipped' : 'st-done')}>{r.payment === 'qr' ? 'QR-код' : 'Накталай'}</span></div>
+            {r.comment ? <small>Комментарий: {r.comment}</small> : null}
             <ul className="ad-items">{(r.items || []).map((it, i) => <li key={i}>{it.name} × {it.qty} — {som(it.price * it.qty)}</li>)}</ul>
             <b>Жалпы: {som(r.total)}</b>
           </div>
