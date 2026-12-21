@@ -12,6 +12,21 @@ const som = (n) => (n == null ? '' : Number(n).toLocaleString('ru-RU').replace(/
 const dt = (s) => new Date(s).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const waLink = (p) => 'https://wa.me/' + String(p || '').replace(/\D/g, '');
 
+const toast = (m, bad) => dispatchEvent(new CustomEvent('ad-toast', { detail: { m, bad } }));
+function Toasts() {
+  const [list, setList] = useState([]);
+  useEffect(() => { const h = (e) => { const id = Math.random(); setList((l) => [...l, { id, ...e.detail }]); setTimeout(() => setList((l) => l.filter((x) => x.id !== id)), 2600); }; addEventListener('ad-toast', h); return () => removeEventListener('ad-toast', h); }, []);
+  return <div className="toasts">{list.map((t) => <div key={t.id} className={'toast' + (t.bad ? ' bad' : '')}>{t.bad ? '⚠️ ' : '✅ '}{t.m}</div>)}</div>;
+}
+function Help({ title, steps }) {
+  return (
+    <details className="help" open>
+      <summary>💡 {title}</summary>
+      <ol>{steps.map((x, i) => <li key={i}>{x}</li>)}</ol>
+    </details>
+  );
+}
+
 /* shrink a picked photo to ≤1200px WebP before upload */
 async function shrink(file) {
   const url = URL.createObjectURL(file);
@@ -37,11 +52,11 @@ function Photo({ value, onChange }) {
     <div className="ad-photo">
       <div className="ad-prev">{value ? <img src={value} alt="" /> : <span>Сүрөт жок</span>}</div>
       <div className="ad-photo-r">
-        <label className="ad-btn">{busy ? 'Жүктөлүүдө…' : '📷 Сүрөт жүктөө'}
+        <label className="ad-btn">{busy ? 'Жүктөлүүдө…' : value ? '📷 Башка сүрөт тандоо' : '📷 Телефондон / компьютерден сүрөт тандоо'}
           <input type="file" accept="image/*" hidden disabled={busy} onChange={async (e) => {
             const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
             setBusy(true); setErr('');
-            try { onChange(await upload(f)); } catch (x) { setErr('Жүктөлгөн жок: ' + (x.message || x)); } finally { setBusy(false); }
+            try { onChange(await upload(f)); toast('Сүрөт жүктөлдү. Эми «Сактоо» баскычын басыңыз'); } catch (x) { setErr('Жүктөлгөн жок: ' + (x.message || x)); } finally { setBusy(false); }
           }} />
         </label>
         <input className="ad-in" placeholder="же сүрөттүн шилтемеси (https://…)" value={value || ''} onChange={(e) => onChange(e.target.value)} />
@@ -75,23 +90,23 @@ function ProductForm({ row, onSaved, onClose }) {
     if (row?.id) r = await supabase.from('products').update(d).eq('id', row.id);
     else r = await supabase.from('products').insert({ ...d, sku: 'ED-' + Date.now().toString().slice(-6), sort: 999 });
     setBusy(false);
-    if (r.error) setErr(r.error.message); else onSaved();
+    if (r.error) setErr(r.error.message); else { toast(row?.id ? 'Товар сакталды' : 'Жаңы товар кошулду'); onSaved(); }
   };
   return (
     <Modal title={row?.id ? 'Товарды өзгөртүү' : 'Жаңы товар'} onClose={onClose}>
       <form className="ad-form" onSubmit={save}>
         <Photo value={f.image_url} onChange={(v) => setF({ ...f, image_url: v })} />
         <label>Аты (орусча) *<input className="ad-in" value={f.name_ru} onChange={set('name_ru')} required /></label>
-        <label>Аты (кыргызча)<input className="ad-in" value={f.name_ky || ''} onChange={set('name_ky')} /></label>
-        <label>Аты (англисче)<input className="ad-in" value={f.name_en || ''} onChange={set('name_en')} /></label>
+        <label>Аты (кыргызча)<input className="ad-in" value={f.name_ky || ''} onChange={set('name_ky')} placeholder="бош калтырса — орусчасы чыгат" /></label>
+        <label>Аты (англисче)<input className="ad-in" value={f.name_en || ''} onChange={set('name_en')} placeholder="бош калтырса болот" /></label>
         <label>Категория<select className="ad-in" value={f.category} onChange={set('category')}>{CATS.map((c) => <option key={c}>{c}</option>)}</select></label>
         <div className="ad-2">
           <label>Баасы, сом *<input className="ad-in" type="number" min="0" value={f.price} onChange={set('price')} required /></label>
-          <label>Эски баасы<input className="ad-in" type="number" min="0" value={f.old_price || ''} onChange={set('old_price')} placeholder="арзандатуу үчүн" /></label>
+          <label>Эски баасы<input className="ad-in" type="number" min="0" value={f.old_price || ''} onChange={set('old_price')} placeholder="бош калтырса болот" /><small className="hint">Жазсаңыз, сайтта сызылып, арзандатуу (−%) көрсөтүлөт</small></label>
         </div>
         <label>Белги<select className="ad-in" value={f.tag || ''} onChange={set('tag')}>{TAGS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-        <label className="ad-chk"><input type="checkbox" checked={!!f.in_stock} onChange={set('in_stock')} /> Бар (сатыкта)</label>
-        <label className="ad-chk"><input type="checkbox" checked={!!f.active} onChange={set('active')} /> Сайтта көрсөтүү</label>
+        <label className="ad-chk"><input type="checkbox" checked={!!f.in_stock} onChange={set('in_stock')} /> Сатыкта бар (белгисиз болсо — «Под заказ»)</label>
+        <label className="ad-chk"><input type="checkbox" checked={!!f.active} onChange={set('active')} /> Сайтта көрсөтүү (белгисиз болсо — жашырылат)</label>
         {err ? <div className="ad-err">{err}</div> : null}
         <button className="ad-btn pri" disabled={busy}>{busy ? 'Сакталууда…' : 'Сактоо'}</button>
       </form>
@@ -104,12 +119,13 @@ function Products() {
   const load = async () => { const { data, error } = await supabase.from('products').select('*').order('sort').order('id'); setRows(error ? [] : data); if (error) setMsg(error.message); };
   useEffect(() => { load(); }, []);
   const list = useMemo(() => (rows || []).filter((r) => (!cat || r.category === cat) && (!q || r.name_ru.toLowerCase().includes(q.toLowerCase()) || r.sku?.toLowerCase().includes(q.toLowerCase()))), [rows, q, cat]);
-  const patch = async (r, d) => { const { error } = await supabase.from('products').update(d).eq('id', r.id); if (error) setMsg(error.message); else load(); };
-  const del = async (r) => { if (!confirm('«' + r.name_ru + '» товарын биротоло өчүрөсүзбү? Муну кайтаруу мүмкүн эмес.')) return; const { error } = await supabase.from('products').delete().eq('id', r.id); if (error) setMsg(error.message); else load(); };
+  const patch = async (r, d) => { const { error } = await supabase.from('products').update(d).eq('id', r.id); if (error) { setMsg(error.message); toast('Сакталган жок', 1); } else { toast('Өзгөртүү сакталды'); load(); } };
+  const del = async (r) => { if (!confirm('«' + r.name_ru + '» товарын биротоло өчүрөсүзбү? Муну кайтаруу мүмкүн эмес.')) return; const { error } = await supabase.from('products').delete().eq('id', r.id); if (error) { setMsg(error.message); toast('Өчүрүлгөн жок', 1); } else { toast('Товар өчүрүлдү'); load(); } };
   return (
     <div>
+      <Help title="Товарлар менен кантип иштөө керек" steps={['Жаңы товар кошуу үчүн «＋ Жаңы товар» баскычын басыңыз, атын, баасын, категориясын жазып, сүрөт жүктөп, «Сактоо» басыңыз.', 'Товардын атын, баасын же сүрөтүн алмаштыруу үчүн анын жанындагы «✏️ Өзгөртүү» баскычын басыңыз.', '«Сатыкта бар» белгисин алсаңыз, сайтта «Под заказ» деп чыгат. «Сайтта көрүнөт» белгисин алсаңыз, товар убактылуу жашырылат.', '«🗑 Өчүрүү» товарды биротоло өчүрөт. Ишенбесеңиз, анын ордуна жашырып коюңуз.', 'Өзгөртүүлөр сайтка дароо чыгат — сайтты жаңыртып (F5) көрүңүз.']} />
       <div className="ad-bar">
-        <input className="ad-in" placeholder="🔍 Издөө…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="ad-in" placeholder="🔍 Товардын атын же кодун жазыңыз…" value={q} onChange={(e) => setQ(e.target.value)} />
         <select className="ad-in" value={cat} onChange={(e) => setCat(e.target.value)}><option value="">Бардык категориялар</option>{CATS.map((c) => <option key={c}>{c}</option>)}</select>
         <button className="ad-btn pri" onClick={() => setEd({})}>＋ Жаңы товар</button>
       </div>
@@ -122,8 +138,8 @@ function Products() {
             <div className="ad-info"><b>{r.name_ru}</b><small>{r.category} · {r.sku}{r.tag ? ' · ' + (TAGS.find((t) => t[0] === r.tag)?.[1] || r.tag) : ''}</small>
               <div className="ad-price">{som(r.price)}{r.old_price ? <s>{som(r.old_price)}</s> : null}</div></div>
             <div className="ad-acts">
-              <label className="ad-sw" title="Сатыкта бар"><input type="checkbox" checked={r.in_stock} onChange={(e) => patch(r, { in_stock: e.target.checked })} /> Бар</label>
-              <label className="ad-sw" title="Сайтта көрүнөт"><input type="checkbox" checked={r.active} onChange={(e) => patch(r, { active: e.target.checked })} /> Көрүнөт</label>
+              <label className="ad-sw" title="Белгини алсаңыз — «Под заказ» болуп калат"><input type="checkbox" checked={r.in_stock} onChange={(e) => patch(r, { in_stock: e.target.checked })} /> Сатыкта бар</label>
+              <label className="ad-sw" title="Белгини алсаңыз — товар сайттан жашырылат, бирок өчпөйт"><input type="checkbox" checked={r.active} onChange={(e) => patch(r, { active: e.target.checked })} /> Сайтта көрүнөт</label>
               <button className="ad-btn" onClick={() => setEd(r)}>✏️ Өзгөртүү</button>
               <button className="ad-btn del" onClick={() => del(r)}>🗑 Өчүрүү</button>
             </div>
@@ -148,7 +164,7 @@ function PhoneForm({ row, onSaved, onClose }) {
     const d = { brand: f.brand, model: f.model.trim(), price_text: f.price_text.trim(), spec: f.spec?.trim() || null, kind: f.kind, tag: f.tag?.trim() || null, active: !!f.active, image_url: f.image_url || null, color: f.color, cam: f.cam };
     const r = row?.id ? await supabase.from('phones').update(d).eq('id', row.id) : await supabase.from('phones').insert({ ...d, sort: 99 });
     setBusy(false);
-    if (r.error) setErr(r.error.message); else onSaved();
+    if (r.error) setErr(r.error.message); else { toast(row?.id ? 'Телефон сакталды' : 'Жаңы телефон кошулду'); onSaved(); }
   };
   return (
     <Modal title={row?.id ? 'Телефонду өзгөртүү' : 'Жаңы телефон'} onClose={onClose}>
@@ -162,7 +178,7 @@ function PhoneForm({ row, onSaved, onClose }) {
         <label>Баасы *<input className="ad-in" value={f.price_text} onChange={set('price_text')} placeholder="мис.: 85–95 миң" required /></label>
         <label>Мүнөздөмөсү<input className="ad-in" value={f.spec || ''} onChange={set('spec')} placeholder="мис.: 6,3″ · A18 Pro · 256 ГБ" /></label>
         <label>Белги<input className="ad-in" value={f.tag || ''} onChange={set('tag')} placeholder="мис.: Жаңы, Хит" /></label>
-        <label className="ad-chk"><input type="checkbox" checked={!!f.active} onChange={set('active')} /> Сайтта көрсөтүү</label>
+        <label className="ad-chk"><input type="checkbox" checked={!!f.active} onChange={set('active')} /> Сайтта көрсөтүү (белгисиз болсо — жашырылат)</label>
         {err ? <div className="ad-err">{err}</div> : null}
         <button className="ad-btn pri" disabled={busy}>{busy ? 'Сакталууда…' : 'Сактоо'}</button>
       </form>
@@ -175,10 +191,11 @@ function Phones() {
   const load = async () => { const { data, error } = await supabase.from('phones').select('*').order('brand').order('sort').order('id'); setRows(error ? [] : data); if (error) setMsg(error.message); };
   useEffect(() => { load(); }, []);
   const list = (rows || []).filter((r) => !br || r.brand === br);
-  const patch = async (r, d) => { const { error } = await supabase.from('phones').update(d).eq('id', r.id); if (error) setMsg(error.message); else load(); };
-  const del = async (r) => { if (!confirm('«' + r.model + '» телефонун биротоло өчүрөсүзбү? Муну кайтаруу мүмкүн эмес.')) return; const { error } = await supabase.from('phones').delete().eq('id', r.id); if (error) setMsg(error.message); else load(); };
+  const patch = async (r, d) => { const { error } = await supabase.from('phones').update(d).eq('id', r.id); if (error) { setMsg(error.message); toast('Сакталган жок', 1); } else { toast('Өзгөртүү сакталды'); load(); } };
+  const del = async (r) => { if (!confirm('«' + r.model + '» телефонун биротоло өчүрөсүзбү? Муну кайтаруу мүмкүн эмес.')) return; const { error } = await supabase.from('phones').delete().eq('id', r.id); if (error) { setMsg(error.message); toast('Өчүрүлгөн жок', 1); } else { toast('Телефон өчүрүлдү'); load(); } };
   return (
     <div>
+      <Help title="Телефондор менен кантип иштөө керек" steps={['Бренд тандап (iPhone, Samsung, Redmi), керектүү телефондорду гана көрсөтсөңүз болот.', 'Баасын өзгөртүү үчүн «✏️ Өзгөртүү» басып, «Баасы» талаасына жазыңыз, мисалы: 85–95 миң.', 'Жаңы модель кошуу үчүн «＋ Жаңы телефон» басыңыз, бренд, модель, баа жазып, сүрөт жүктөңүз.', '«Сайтта көрүнөт» белгисин алсаңыз, телефон сайттан жашырылат.']} />
       <div className="ad-bar">
         <select className="ad-in" value={br} onChange={(e) => setBr(e.target.value)}><option value="">Бардык бренддер</option>{BRANDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         <button className="ad-btn pri" onClick={() => setEd({})}>＋ Жаңы телефон</button>
@@ -191,7 +208,7 @@ function Phones() {
             <div className="ad-th">{r.image_url ? <img src={r.image_url} alt="" loading="lazy" /> : <span>—</span>}</div>
             <div className="ad-info"><b>{r.model}</b><small>{BRANDS.find((b) => b[0] === r.brand)?.[1]} · {r.spec || ''}{r.tag ? ' · ' + r.tag : ''}</small><div className="ad-price">{r.price_text}{/\d/.test(r.price_text) ? ' сом' : ''}</div></div>
             <div className="ad-acts">
-              <label className="ad-sw"><input type="checkbox" checked={r.active} onChange={(e) => patch(r, { active: e.target.checked })} /> Көрүнөт</label>
+              <label className="ad-sw" title="Белгини алсаңыз — телефон сайттан жашырылат, бирок өчпөйт"><input type="checkbox" checked={r.active} onChange={(e) => patch(r, { active: e.target.checked })} /> Сайтта көрүнөт</label>
               <button className="ad-btn" onClick={() => setEd(r)}>✏️ Өзгөртүү</button>
               <button className="ad-btn del" onClick={() => del(r)}>🗑 Өчүрүү</button>
             </div>
@@ -209,9 +226,10 @@ function Orders() {
   const load = async () => { const { data, error } = await supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(300); setRows(error ? [] : data); if (error) setMsg(error.message); };
   useEffect(() => { load(); }, []);
   const list = (rows || []).filter((r) => !st || r.status === st);
-  const setStatus = async (r, s) => { const { error } = await supabase.from('orders').update({ status: s }).eq('id', r.id); if (error) setMsg(error.message); else load(); };
+  const setStatus = async (r, s) => { const { error } = await supabase.from('orders').update({ status: s }).eq('id', r.id); if (error) { setMsg(error.message); toast('Сакталган жок', 1); } else { toast('Заказдын абалы өзгөрдү'); load(); } };
   return (
     <div>
+      <Help title="Заказдар менен кантип иштөө керек" steps={['Кардар сайттан заказ бергенде, ал бул жерге «Жаңы» абалында түшөт.', 'Кардардын номерин бассаңыз, WhatsApp ачылат — заказды тактап алыңыз.', 'Абалын өзгөртүп турыңыз: Жаңы → Ырасталды → Жөнөтүлдү → Бүттү. Кардар аны өзүнүн кабинетинен көрөт.', 'Жаңы заказдарды көрүү үчүн «↻ Жаңыртуу» басыңыз.']} />
       <div className="ad-bar">
         <select className="ad-in" value={st} onChange={(e) => setSt(e.target.value)}><option value="">Бардык заказдар</option>{OST.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         <button className="ad-btn" onClick={load}>↻ Жаңыртуу</button>
@@ -238,9 +256,10 @@ function Leads() {
   const [rows, setRows] = useState(null); const [msg, setMsg] = useState('');
   const load = async () => { const { data, error } = await supabase.from('leads').select('*').order('created_at', { ascending: false }).limit(300); setRows(error ? [] : data); if (error) setMsg(error.message); };
   useEffect(() => { load(); }, []);
-  const setStatus = async (r, s) => { const { error } = await supabase.from('leads').update({ status: s }).eq('id', r.id); if (error) setMsg(error.message); else load(); };
+  const setStatus = async (r, s) => { const { error } = await supabase.from('leads').update({ status: s }).eq('id', r.id); if (error) { setMsg(error.message); toast('Сакталган жок', 1); } else { toast('Арыздын абалы өзгөрдү'); load(); } };
   return (
     <div>
+      <Help title="Арыздар деген эмне" steps={['Кардар сайтта «Перезвоните» же «Консультация» формасын толтурса, анын номери бул жерге түшөт.', 'Номерди бассаңыз, WhatsApp ачылат. Чалып же жазып болгондон кийин абалын «Чалынды» же «Бүттү» кылыңыз.']} />
       <div className="ad-bar"><button className="ad-btn" onClick={load}>↻ Жаңыртуу</button></div>
       {msg ? <div className="ad-err">{msg}</div> : null}
       {!rows ? <p className="ad-muted">Жүктөлүүдө…</p> : !rows.length ? <p className="ad-muted">Арыз жок.</p> : null}
@@ -332,6 +351,15 @@ function Dashboard({ go }) {
   const out = d.pr.filter((p) => !p.in_stock || !p.active);
   return (
     <div className="dash">
+      <section className="card guide">
+        <div className="card-h"><div><b>👋 Кош келиңиз! Админ панель ушундай иштейт</b><small>Сол жактагы менюдан бөлүмдү тандаңыз (телефондо — ☰ баскычы)</small></div></div>
+        <div className="g-steps">
+          <button onClick={() => go('products')}><span>📦</span><b>Товарлар</b><small>Камера, роутер ж.б. кошуу, баасын өзгөртүү, сүрөт жүктөө, өчүрүү</small></button>
+          <button onClick={() => go('phones')}><span>📱</span><b>Телефондор</b><small>iPhone, Samsung, Redmi моделдери жана баалары</small></button>
+          <button onClick={() => go('orders')}><span>🧾</span><b>Заказдар</b><small>Кардарлардын заказдары, абалын белгилөө</small></button>
+          <button onClick={() => go('leads')}><span>📞</span><b>Арыздар</b><small>«Перезвоните» деп калтырылган номерлер</small></button>
+        </div>
+      </section>
       <div className="tiles">
         <button className="tile" onClick={() => go('orders')}><span className="ico t1">🧾</span><div><div className="big">{d.or.length}</div><small>Бардык заказдар</small><em>{newOrders} жаңы</em></div></button>
         <button className="tile" onClick={() => go('orders')}><span className="ico t2">💰</span><div><div className="big">{Number(revenue).toLocaleString('ru-RU').replace(/,/g, ' ')}</div><small>Жалпы сатуу</small><em>сом</em></div></button>
@@ -410,6 +438,7 @@ export default function AdminPage({ sess }) {
           <div className="crumb"><small>Админ · {title}</small><b>{title}</b></div>
           <div className="head-r"><span className="ad-muted hide-sm">{em}</span><div className="av sm">{em.charAt(0).toUpperCase()}</div></div>
         </header>
+        <Toasts />
         <div className="ad-content">
           {tab === 'dash' ? <Dashboard go={go} /> : <section className="card">{tab === 'products' ? <Products /> : tab === 'phones' ? <Phones /> : tab === 'orders' ? <Orders /> : <Leads />}</section>}
         </div>
