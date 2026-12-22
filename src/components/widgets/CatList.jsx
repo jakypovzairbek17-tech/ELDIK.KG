@@ -6,7 +6,7 @@ import { CAT, NEWS, PH } from '@/data/catalog.js';
 import { wa, fmt } from '@/lib/util.js';
 import { BUDGETS, GIS_URL, MAP_Q } from '@/constants.js';
 
-const CIMG = { 'Видеонаблюдение': 'https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/c1.webp', 'Сетевое оборудование': 'https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/router.webp' };
+const CIMG = { 'Видеонаблюдение': 'https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/c1.webp', 'Сетевое оборудование': 'https://jakypovzairbek17-tech.github.io/ELDIK.KG/img/router.webp?v=20' };
 export default function CatList() {
   const { A, t } = useApp();
   return CAT.map(([n, , r, d], i) => (
