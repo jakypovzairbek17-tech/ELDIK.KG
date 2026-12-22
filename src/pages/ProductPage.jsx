@@ -67,13 +67,13 @@ export default function ProductPage() {
               </div>
               <section className="pd-sec">
                 <h2>{t('Подробное описание')}</h2>
-                <p className="pd-desc">{p.desc ? t(p.desc) : `${t(p.n)}. ${t('Подробности о комплектации, гарантии и наличии уточняйте у менеджера в WhatsApp.')}`}</p>
+                <p className="pd-desc">{p.desc ? p.desc : `${t(p.n)}. ${t('Подробности о комплектации, гарантии и наличии уточняйте у менеджера в WhatsApp.')}`}</p>
               </section>
               {specs.length ? (
                 <section className="pd-sec">
                   <h2>{t('Характеристики')}</h2>
                   <dl className="pd-specs">
-                    {specs.map(([k, v], i) => <div key={i}><dt>{t(k || 'Особенности')}</dt><dd>{t(v)}</dd></div>)}
+                    {specs.map(([k, v], i) => <div key={i}><dt>{p.specs ? k || t('Особенности') : t(k)}</dt><dd>{p.specs ? v : t(v)}</dd></div>)}
                   </dl>
                 </section>
               ) : null}
