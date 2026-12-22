@@ -7,6 +7,7 @@ import AccountPage from '@/pages/AccountPage.jsx';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
 import CatalogPage from '@/pages/CatalogPage.jsx';
 import ProductPage from '@/pages/ProductPage.jsx';
+import NewsPage from '@/pages/NewsPage.jsx';
 import CartPage from '@/pages/CartPage.jsx';
 import AdminLayout from '@/features/admin/AdminLayout.jsx';
 import DashboardPage from '@/features/admin/pages/DashboardPage.jsx';
@@ -32,6 +33,8 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/catalog" element={<CatalogPage />} />
         <Route path="/product/:id" element={<ProductPage />} />
+        <Route path="/news" element={<NewsPage />} />
+        <Route path="/news/:id" element={<NewsPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/login" element={<AuthPage />} />
         <Route path="/register" element={<AuthPage />} />

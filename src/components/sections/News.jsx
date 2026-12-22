@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useApp } from '@/context/AppContext.jsx';
 import Icon from '@/components/ui/Icon.jsx';
 import PhoneInput from '@/components/ui/PhoneInput.jsx';
@@ -11,5 +12,5 @@ import { LangSwitch, NavLinks, MegaNav, MegaPan, Dots, ProdTabs, ProductList, Ph
 export default function News() {
   // eslint-disable-next-line no-unused-vars
   const { S, A, t } = useApp();
-  return (<><section id="news"><div className="wrap"><div className="sh"><h2>{t("Новости и статьи")}</h2><a href="#news">{t("Все новости")}<Icon n="chevron-right" className="i" style={{"width":"16px"}}/></a></div><div className="scroll" id="newsList"><NewsList/></div><p className="note">{t("Примеры новостей для макета.")}</p></div></section></>);
+  return (<><section id="news"><div className="wrap"><div className="sh"><h2>{t("Новости и статьи")}</h2><Link to="/news">{t("Все новости")}<Icon n="chevron-right" className="i" style={{"width":"16px"}}/></Link></div><div className="scroll" id="newsList"><NewsList/></div></div></section></>);
 }
