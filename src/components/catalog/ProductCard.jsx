@@ -8,6 +8,7 @@ import { fmt } from '@/lib/util.js';
 /** One product tile. `i` is the product index in S.P (cart / favourites key). */
 export default function ProductCard({ p, i }) {
   const { S, A, t } = useApp();
+  const to = '/product/' + encodeURIComponent(p.a);
   return (
     <article className="pc glow">
       <div className="im">
@@ -20,11 +21,11 @@ export default function ProductCard({ p, i }) {
         <div className="ia">
           <button className={S.fav.includes(p.a) ? 'on' : ''} aria-label={t('В избранное')} onClick={() => A.toggleFav(p.a)}><Icon n="heart" className="i" /></button>
         </div>
-        {p.img ? <img className="pimg" src={p.img} alt={t(p.n)} loading="lazy" /> : <Raw html={svg(p.r)} />}
+        <Link className="pc-link" to={to} aria-label={t(p.n)}>{p.img ? <img className="pimg" src={p.img} alt={t(p.n)} loading="lazy" /> : <Raw html={svg(p.r)} />}</Link>
       </div>
       <div className="bd">
         <div className="meta"><span>{p.ph ? p.brand : t('Арт.') + ' ' + p.a}</span><span className={'stock' + (p.s ? '' : ' no')}>{t(p.s ? 'В наличии' : 'Под заказ')}</span></div>
-        <h3>{t(p.n)}</h3>
+        <h3><Link to={to}>{t(p.n)}</Link></h3>
         {p.ph && p.spec ? <span className="pc-spec">{t(p.spec)}</span> : null}
         <Link className="pc-cat" to={'/catalog?cat=' + encodeURIComponent(p.c)}>{t(p.c)}</Link>
         <div className="prw"><span className="pr">{p.ph ? (/\d/.test(p.pt) ? p.pt + ' сом' : t(p.pt)) : fmt(p.pr)}</span>{p.old ? <span className="old">{fmt(p.old)}</span> : null}</div>

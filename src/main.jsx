@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, MemoryRouter } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import { store } from '@/store';
 import App from '@/app/App.jsx';
 import { BASENAME, IS_FILE } from '@/app/base.js';
 import './styles.css';
@@ -11,6 +13,8 @@ const props = IS_FILE ? { initialEntries: ['/'] } : { basename: BASENAME };
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <Router {...props}><App /></Router>
+    <Provider store={store}>
+      <Router {...props}><App /></Router>
+    </Provider>
   </StrictMode>,
 );

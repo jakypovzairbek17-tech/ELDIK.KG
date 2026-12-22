@@ -14,7 +14,7 @@ function PhoneForm({ row, onSaved, onClose }) {
     if (!f.model.trim() || !f.price_text.trim()) { setErr('Моделин жана баасын жазыңыз'); return; }
     if (f.image_url && !/^https:\/\//.test(f.image_url)) { setErr('Сүрөттүн шилтемеси https:// менен башталышы керек'); return; }
     setBusy(true);
-    const d = { brand: f.brand, model: f.model.trim(), price_text: f.price_text.trim(), spec: f.spec?.trim() || null, kind: f.kind, tag: f.tag?.trim() || null, active: !!f.active, image_url: f.image_url || null, color: f.color, cam: f.cam };
+    const d = { description: f.description?.trim() || null, specs: f.specs?.trim() || null, brand: f.brand, model: f.model.trim(), price_text: f.price_text.trim(), spec: f.spec?.trim() || null, kind: f.kind, tag: f.tag?.trim() || null, active: !!f.active, image_url: f.image_url || null, color: f.color, cam: f.cam };
     const r = row?.id ? await supabase.from('phones').update(d).eq('id', row.id) : await supabase.from('phones').insert({ ...d, sort: 99 });
     setBusy(false);
     if (r.error) setErr(r.error.message); else { toast(row?.id ? 'Телефон сакталды' : 'Жаңы телефон кошулду'); onSaved(); }
@@ -30,6 +30,8 @@ function PhoneForm({ row, onSaved, onClose }) {
         <label>Модели *<input className="ad-in" value={f.model} onChange={set('model')} placeholder="мис.: iPhone 16 Pro" required /></label>
         <label>Баасы *<input className="ad-in" value={f.price_text} onChange={set('price_text')} placeholder="мис.: 85–95 миң" required /></label>
         <label>Мүнөздөмөсү<input className="ad-in" value={f.spec || ''} onChange={set('spec')} placeholder="мис.: 6,3″ · A18 Pro · 256 ГБ" /></label>
+        <label>Сүрөттөмө<textarea className="ad-in" rows="4" value={f.description || ''} onChange={set('description')} placeholder="Телефон жөнүндө кененирээк жазыңыз" /></label>
+        <label>Мүнөздөмөлөр<textarea className="ad-in" rows="4" value={f.specs || ''} onChange={set('specs')} placeholder={'Ар бир сапка бирден, мисалы:\nРазрешение: 4 Мп\nКепилдик: 12 ай'} /></label>
         <label>Белги<input className="ad-in" value={f.tag || ''} onChange={set('tag')} placeholder="мис.: Жаңы, Хит" /></label>
         <label className="ad-chk"><input type="checkbox" checked={!!f.active} onChange={set('active')} /> Сайтта көрсөтүү (белгисиз болсо — жашырылат)</label>
         {err ? <div className="ad-err">{err}</div> : null}
@@ -63,7 +65,7 @@ export default function PhonesPage() {
             <div className="ad-acts">
               <label className="ad-sw" title="Белгини алсаңыз — телефон сайттан жашырылат, бирок өчпөйт"><input type="checkbox" checked={r.active} onChange={(e) => patch(r, { active: e.target.checked })} /> Сайтта көрүнөт</label>
               <button className="ad-btn" onClick={() => setEd(r)}><I n="pencil" s={15} /> Өзгөртүү</button>
-              <button className="ad-btn del" onClick={() => del(r)}><I n="trash-2" s={15} /> Өчүрүү</button>
+              <button className="ad-btn del ic" onClick={() => del(r)} title="Өчүрүү" aria-label="Өчүрүү"><I n="trash-2" s={17} /></button>
             </div>
           </div>
         ))}

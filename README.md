@@ -83,3 +83,12 @@ git add -A && git commit -m "Update" && git push
 - Долбоор: eldik-kg (Франкфурт)
 - Таблицалар: products, phones, orders, leads, profiles
 - Админ укугу: `private.admins` таблицасындагы email'дер (RLS)
+
+## State: Redux Toolkit
+`src/store` — `cartSlice`, `favoritesSlice`, `catalogSlice` (async thunk `loadCatalog`). UI state (theme, language, panels, auth) stays in `AppContext`.
+
+## Product page
+`/product/:id` — SKU, or `ph:<model>` for phones. Description and specs are edited in the admin panel.
+
+## Database security
+`supabase/schema.sql` — tables and Row Level Security policies. Orders are created only through `place_order`.

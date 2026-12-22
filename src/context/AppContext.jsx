@@ -1,10 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { cartActions } from '@/store/cartSlice.js';
+import { favoritesActions } from '@/store/favoritesSlice.js';
+import { loadCatalog } from '@/store/catalogSlice.js';
+import { phPrice, isRange } from '@/lib/price.js';
 import { supabase } from '@/services/supabase.js';
-import { translate, addTranslations } from '@/lib/i18n.js';
+import { translate } from '@/lib/i18n.js';
 import { LS, wa, fmt, phoneOk, reduceMotion } from '@/lib/util.js';
-import { P0, IPD, SMD, RDD } from '@/data/catalog.js';
-import { R } from '@/lib/renders.js';
 import { BUDGETS } from '@/constants.js';
 import { BASENAME } from '@/app/base.js';
 import useDecor from '@/hooks/useDecor.js';
@@ -35,6 +38,7 @@ const authErr = (e) => {
   return m;
 };
 
+const PH_BRANDS = { ip: 'iPhone', sm: 'Samsung', rd: 'Redmi / Xiaomi' };
 const AUTH_PATHS = ['/login', '/register', '/reset'];
 
 /** Normalise an order (from the database or just placed) for the order history. */
@@ -58,11 +62,13 @@ export function AppProvider({ children }) {
   const [q, setQ] = useState('');
   const [filt, setFilt] = useState(null);
   const [tab, setTab] = useState('all');
-  const [P, setP] = useState(P0);
-  const [phones, setPhones] = useState({ ip: IPD, sm: SMD, rd: RDD });
-  // cart / favourites are keyed by product SKU (or 'ph:<model>' for phones) and kept between visits
-  const [cart, setCart] = useState(() => LS.get('eldik-cart', {}));
-  const [fav, setFav] = useState(() => LS.get('eldik-fav', []).filter((x) => typeof x === 'string'));
+  // catalog, cart and favourites live in the Redux store (src/store)
+  const dispatch = useDispatch();
+  const P = useSelector((st) => st.catalog.products);
+  const phones = useSelector((st) => st.catalog.phones);
+  const catalogStatus = useSelector((st) => st.catalog.status);
+  const cart = useSelector((st) => st.cart);
+  const fav = useSelector((st) => st.favorites);
   const [brk, setBrk] = useState('ip');
   const [ipk, setIpk] = useState('all');
   const [bud, setBud] = useState(1);
@@ -82,7 +88,6 @@ export function AppProvider({ children }) {
   const [apMsg, setApMsg] = useState({ text: '', ok: false });
   const [pendingEmail, setPendingEmail] = useState('');
   const [slide, setSlide] = useState(0);
-  const [db, setDb] = useState(false);
 
   const slidesRef = useRef(null);
   const prodsRef = useRef(null);
@@ -102,15 +107,17 @@ export function AppProvider({ children }) {
   const visible = () =>
     P.map((p, i) => [p, i]).filter(([p]) =>
       (tab === 'all' || p.t === tab) && (!q || (p.n + ' ' + p.c + ' ' + translate(p.n, 'en') + ' ' + translate(p.n, 'ky')).toLowerCase().includes(q)));
-  const phPrice = (txt) => { const m = String(txt || '').replace(/\s/g, '').match(/(\d+(?:[.,]\d+)?)/); if (!m) return 0; const v = parseFloat(m[1].replace(',', '.')); return Math.round(/миң|тыс/i.test(txt) ? v * 1000 : v); };
+  /** Resolve a cart / favourite / page key: product SKU or 'ph:<model>'. */
   const item = (k) => {
     if (!String(k).startsWith('ph:')) return P.find((p) => p.a === k) || null;
-    if (String(k).startsWith('ph:')) {
-      const n = String(k).slice(3);
-      for (const b of Object.keys(phones)) { const m = (phones[b] || []).find((x) => x[0] === n); if (m) return { n: m[0], pr: phPrice(m[1]), a: m[0], img: m[7] || '', r: 'cube', ph: true, pt: m[1] }; }
+    const n = String(k).slice(3);
+    for (const b of Object.keys(phones)) {
+      const m = (phones[b] || []).find((x) => x[0] === n);
+      if (m) return { n: m[0], pr: phPrice(m[1]), a: m[0], img: m[7] || '', r: 'cube', ph: true, pt: m[1], c: 'Телефоны', brand: PH_BRANDS[b], spec: m[2] || '', desc: m[8] || '', specs: m[9] || '', s: 1 };
     }
     return null;
   };
+  const hasRange = (keys) => keys.some((k) => { const p = item(k); return p?.ph && isRange(p.pt); });
   const cartTotal = () => Object.keys(cart).reduce((s, k) => { const p = item(k); return s + (p ? p.pr * cart[k] : 0); }, 0);
   const calcRows = () => {
     const { n, q: qq, d, m } = calc;
@@ -124,9 +131,6 @@ export function AppProvider({ children }) {
   /** Scroll to a home-page section; from another page go home first. */
   const scrollToId = (id) => { const el = document.getElementById(id); if (el && loc.pathname === '/') el.scrollIntoView({ behavior: 'smooth' }); else navigate('/', { state: { scroll: id } }); };
 
-  useEffect(() => { LS.set('eldik-cart', cart); }, [cart]);
-  useEffect(() => { LS.set('eldik-fav', fav); }, [fav]);
-
   /* ---------- theme / lang ---------- */
   useEffect(() => {
     document.documentElement.classList.toggle('light', theme === 'light');
@@ -135,31 +139,7 @@ export function AppProvider({ children }) {
   useEffect(() => { document.documentElement.lang = lang; LS.set('eldik-lang', lang); }, [lang]);
 
   /* ---------- Supabase: data + auth ---------- */
-  useEffect(() => {
-    (async () => {
-      try {
-        const [pr, ph] = await Promise.all([
-          supabase.from('products').select('*').eq('active', true).order('sort'),
-          supabase.from('phones').select('*').eq('active', true).order('brand').order('sort'),
-        ]);
-        if (pr.error || ph.error) throw pr.error || ph.error;
-        if (pr.data?.length) {
-          const tr = {};
-          setP(pr.data.map((x) => {
-            if (x.name_en || x.name_ky) tr[x.name_ru] = [x.name_ru, x.name_en || x.name_ru, x.name_ky || x.name_ru];
-            return { n: x.name_ru, c: x.category, pr: x.price, old: x.old_price || 0, r: R[x.render] ? x.render : 'cube', s: x.in_stock ? 1 : 0, t: x.tag || '', a: x.sku, img: x.image_url || '', sub: x.sub || '' };
-          }));
-          addTranslations(tr);
-        }
-        if (ph.data?.length) {
-          const M = { ip: [], sm: [], rd: [] };
-          ph.data.forEach((x) => M[x.brand] && M[x.brand].push([x.model, x.price_text, x.spec || '', x.kind, x.color, x.cam, x.tag || '', x.image_url || '']));
-          setPhones(M);
-        }
-        setDb(true);
-      } catch { setDb(false); }
-    })();
-  }, []);
+  useEffect(() => { dispatch(loadCatalog()); }, [dispatch]);
 
   const loadAccount = async (s) => {
     if (!s) return;
@@ -214,7 +194,7 @@ export function AppProvider({ children }) {
 
   /* ---------- actions ---------- */
   const A = {
-    t, fmt, visible, cartTotal, calcRows, item,
+    t, fmt, visible, cartTotal, calcRows, item, hasRange,
     calcTotal: () => Math.round(calcRows().reduce((s, r) => s + r[1], 0) / 100) * 100,
     set: (o) => { if ('showPw' in o) setShowPw(o.showPw); },
     setLang: setLangS,
@@ -239,37 +219,23 @@ export function AppProvider({ children }) {
     recTitle: () => t(q ? 'Результаты поиска' : filt || 'Рекомендации'),
     setTab,
     scrollProds: (d) => prodsRef.current?.scrollBy({ left: 262 * d, behavior: 'smooth' }),
-    toggleFav: (i) => setFav((f) => (f.includes(i) ? f.filter((x) => x !== i) : [...f, i])),
+    toggleFav: (i) => dispatch(favoritesActions.toggle(i)),
     toggleCart: (i, e) => {
       const adding = !cart[i];
-      setCart((c) => { const n = { ...c }; if (n[i]) delete n[i]; else n[i] = 1; return n; });
+      dispatch(cartActions.toggle(i));
       if (adding && e && !reduceMotion()) flyToCart(e.currentTarget);
     },
-    addMany: (list) => { setCart((c) => { const n = { ...c }; list.forEach(([k, q]) => { n[k] = Math.min(999, (n[k] || 0) + (q || 1)); }); return n; }); navigate('/cart'); },
-    removeFromCart: (k) => setCart((c) => { const n = { ...c }; delete n[k]; return n; }),
-    setQty: (k, v) => setCart((c) => (c[k] ? { ...c, [k]: Math.max(1, Math.min(999, v)) } : c)),
+    addMany: (list) => { dispatch(cartActions.addMany(list)); navigate('/cart'); },
+    removeFromCart: (k) => dispatch(cartActions.remove(k)),
+    setQty: (k, v) => dispatch(cartActions.setQty({ key: k, qty: v })),
     saveContacts: (u) => saveUser({ ...user, ...u }),
     orderPlaced: (o) => { const no = [...orders, mapOrder({ ...o, created_at: new Date().toISOString(), status: 'new' })]; setOrders(no); LS.set('eldik-orders', no); },
-    qty: (k, d) => setCart((c) => { const n = { ...c }; n[k] = (n[k] || 0) + d; if (n[k] < 1) delete n[k]; return n; }),
+    qty: (k, d) => dispatch(cartActions.change({ key: k, delta: d })),
     open: (x) => setOv(x),
     prof: (v) => navigate('/account/' + v),
     closeOv: () => { if (path.startsWith('/account')) navigate('/'); else setOv(null); },
     ovClick: (e) => { if (e.target === e.currentTarget) setOv(null); },
-    order: () => {
-      const ks = Object.keys(cart);
-      if (!ks.length) { setMsg(t('Добавьте товары в корзину.')); return; }
-      const tt = cartTotal();
-      const its = ks.map((k) => [k, item(k)]).filter(([, p]) => p);
-      const text = 'Здравствуйте! Хочу заказать:\n' + its.map(([k, p]) => `• ${p.n}${p.ph ? '' : ' (' + p.a + ')'} × ${cart[k]} = ${p.pr ? fmt(p.pr * cart[k]) : 'цена по запросу'}`).join('\n') + '\nИтого: ' + fmt(tt) +
-        (user.n ? `\nИмя: ${user.n}, тел: ${user.p || ''}\nДоставка: ${user.c || ''}, ${user.a || ''}` : '');
-      const row = { customer_name: user.n || null, phone: user.p || null, city: user.c || null, address: user.a || null, items: its.map(([k, p]) => ({ sku: p.a, name: p.n, qty: cart[k], price: p.pr })), total: tt, lang };
-      if (sess) row.user_id = sess.user.id;
-      supabase.from('orders').insert(row).then(() => {}, () => {});
-      const no = [...orders, { d: new Date().toLocaleDateString('ru-RU'), t: tt, i: its.map(([k, p]) => ({ n: p.n, q: cart[k] })) }];
-      setOrders(no); LS.set('eldik-orders', no);
-      window.open(wa(text), '_blank');
-      setMsg(t('Заказ отправлен в WhatsApp'));
-    },
+    order: () => navigate('/cart'),
     setCalc: (p) => setCalcS((c) => ({ ...c, ...p })),
     setBrk, setIpk, setBud,
     budgetLabel: () => (lang === 'ru' ? `«${t(BUDGETS[bud])}» — отправить в WhatsApp →` : lang === 'en' ? `"${t(BUDGETS[bud])}" — send to WhatsApp →` : `«${BUDGETS[bud]}» — WhatsApp'ка жөнөтүү →`),
@@ -278,7 +244,7 @@ export function AppProvider({ children }) {
     lead,
     waClick: (text) => {
       const type = /сатайын|Эски/.test(text) ? 'sell' : /телефондору|барбы/.test(text) ? 'phone_ask' : null;
-      if (type) lead(type, text);
+      if (type) lead(type, text, { via: 'wa_click' });
     },
     consult: (e) => {
       e.preventDefault();
@@ -377,7 +343,7 @@ export function AppProvider({ children }) {
 
   const S = {
     lang, theme, snowOn, mega, mi, qInput, q, filt, tab, P, phones, cart, fav, brk, ipk, bud, ov, view, calc, msg, subOk, meOk,
-    user, userVer, orders, sess, authReady, authOpen, authMode, showPw, apMsg, slide, db,
+    user, userVer, orders, sess, authReady, authOpen, authMode, showPw, apMsg, slide, catalogStatus,
     favCount: fav.length,
     cartCount: Object.values(cart).reduce((s, n) => s + n, 0),
     userLbl: sess ? (user.n || sess.user.email || '').split(/[ @]/)[0] : user.n ? user.n.split(' ')[0] : '',

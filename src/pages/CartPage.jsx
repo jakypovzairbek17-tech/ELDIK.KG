@@ -8,7 +8,7 @@ import CheckoutModal from '@/components/checkout/CheckoutModal.jsx';
 import Icon from '@/components/ui/Icon.jsx';
 import Raw from '@/components/ui/Raw.jsx';
 import { svg } from '@/lib/renders.js';
-import { fmt } from '@/lib/util.js';
+import { money, isRange } from '@/lib/price.js';
 
 /** /cart — pick items with checkboxes, change quantity, then check out. */
 export default function CartPage() {
@@ -48,7 +48,7 @@ export default function CartPage() {
                     {chosen.length ? <button className="cart-del" onClick={() => remove(chosen)}><Icon n="trash-2" className="i" />{t('Удалить выбранные')} ({chosen.length})</button> : null}
                   </div>
                   {keys.map((k) => {
-                    const p = A.item(k), q = S.cart[k];
+                    const p = A.item(k), q = S.cart[k], from = p.ph && isRange(p.pt);
                     return (
                       <article className={'cart-it' + (sel.has(k) ? ' sel' : '')} key={k}>
                         <label className="cb"><input type="checkbox" checked={sel.has(k)} onChange={() => toggle(k)} aria-label={t('Выбрать')} /></label>
@@ -58,7 +58,7 @@ export default function CartPage() {
                         </div>
                         <div className="cart-bd">
                           <small>{p.ph ? t('Телефон') : t('Артикул') + ': ' + p.a}</small>
-                          <h3>{t(p.n)}</h3>
+                          <h3><Link to={'/product/' + encodeURIComponent(k)}>{t(p.n)}</Link></h3>
                           <div className="cart-row">
                             <div className="qty">
                               <button onClick={() => A.qty(k, -1)} aria-label={t('Меньше')} disabled={q <= 1}>−</button>
@@ -67,8 +67,8 @@ export default function CartPage() {
                               <span>{t('шт')}</span>
                             </div>
                             <div className="cart-pr">
-                              <b>{p.pr ? fmt(p.pr * q) : t('Баасын сураңыз')}</b>
-                              {p.pr ? <small>{fmt(p.pr)}/{t('шт')} × {q}</small> : null}
+                              <b>{p.pr ? money(p.pr * q, from, t) : t('Баасын сураңыз')}</b>
+                              {p.pr ? <small>{money(p.pr, from, t)}/{t('шт')} × {q}</small> : null}
                             </div>
                           </div>
                         </div>
@@ -81,7 +81,8 @@ export default function CartPage() {
                   <h3>{t('Ваш заказ')}</h3>
                   <div className="ln"><span>{t('В корзине')}</span><b>{keys.length} {t('поз.')}</b></div>
                   <div className="ln"><span>{t('Выбрано к оформлению')}</span><b>{chosen.length}</b></div>
-                  <div className="pay"><span>{t('К оплате')}</span><b>{fmt(total)}</b></div>
+                  <div className="pay"><span>{t('К оплате')}</span><b>{money(total, A.hasRange(chosen), t)}</b></div>
+                  {A.hasRange(chosen) ? <p className="pd-note">{t('Точную цену телефона подтвердит менеджер (зависит от памяти и цвета).')}</p> : null}
                   <button className="co-submit" disabled={!chosen.length} onClick={() => setCo(true)}>{t('Оформить заказ')} ({chosen.length})</button>
                   <Link className="cart-more" to="/catalog"><Icon n="arrow-left" className="i" />{t('Продолжить покупки')}</Link>
                   <div className="cart-info"><Icon n="shield-check" className="i" /><span>{t('Можно оформить без регистрации. После заказа вы получите номер заказа.')}</span></div>

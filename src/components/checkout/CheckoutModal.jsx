@@ -7,6 +7,7 @@ import Raw from '@/components/ui/Raw.jsx';
 import PhoneInput from '@/components/ui/PhoneInput.jsx';
 import { svg } from '@/lib/renders.js';
 import { fmt, phoneOk, wa } from '@/lib/util.js';
+import { money, isRange } from '@/lib/price.js';
 
 const REGIONS = ['Ош', 'Бишкек', 'Ошская область', 'Джалал-Абадская область', 'Баткенская область', 'Чуйская область', 'Иссык-Кульская область', 'Нарынская область', 'Таласская область'];
 
@@ -15,6 +16,7 @@ export default function CheckoutModal({ keys, onClose, onDone }) {
   const { S, A, t } = useApp();
   const items = keys.map((k) => [k, A.item(k), S.cart[k] || 1]).filter(([, p]) => p);
   const total = items.reduce((s, [, p, q]) => s + (p.pr || 0) * q, 0);
+  const from = A.hasRange(keys);
   const [delivery, setDelivery] = useState('delivery');
   const [payment, setPayment] = useState('cash');
   const [err, setErr] = useState('');
@@ -40,12 +42,12 @@ export default function CheckoutModal({ keys, onClose, onDone }) {
     if (error) return setErr(/fetch|network/i.test(error.message) ? t('Нет связи с сервером. Попробуйте ещё раз.') : error.message);
     A.saveContacts({ n: name, p: phone, c: city, a: address });
     A.orderPlaced({ id: data, ...payload });
-    setDone({ id: data, ...payload });
+    setDone({ id: data, ...payload, from });
     onDone && onDone(keys);
   };
 
   if (done) {
-    const msg = `Здравствуйте! Мой заказ №${done.id} на сайте ELDIK.KG на сумму ${fmt(done.total)}.` + (done.payment === 'qr' ? ' Пришлите, пожалуйста, QR-код для оплаты.' : '');
+    const msg = `Здравствуйте! Мой заказ №${done.id} на сайте ELDIK.KG на сумму ${done.from ? 'от ' : ''}${fmt(done.total)}.` + (done.payment === 'qr' ? ' Пришлите, пожалуйста, QR-код для оплаты.' : '');
     return (
       <div className="co-ov" onClick={(e) => e.target === e.currentTarget && onClose()}>
         <div className="co-modal co-done">
@@ -56,7 +58,7 @@ export default function CheckoutModal({ keys, onClose, onDone }) {
           <ul className="co-sum">
             <li><span>{t('Способ получения')}</span><b>{t(done.delivery === 'pickup' ? 'Самовывоз из офиса' : 'Доставка')}</b></li>
             <li><span>{t('Оплата')}</span><b>{t(done.payment === 'qr' ? 'QR-код (онлайн)' : 'Наличными при получении')}</b></li>
-            <li><span>{t('Итого')}</span><b>{fmt(done.total)}</b></li>
+            <li><span>{t('Итого')}</span><b>{money(done.total, done.from, t)}</b></li>
           </ul>
           {done.payment === 'qr' ? <p className="co-hint">{t('QR-код для оплаты пришлём в WhatsApp. Можно написать нам сразу:')}</p> : null}
           <div className="co-btns">
@@ -80,11 +82,11 @@ export default function CheckoutModal({ keys, onClose, onDone }) {
                 <span className="co-n">{i + 1}</span>
                 <div className="co-card">
                   <span className="co-th">{p.img ? <img src={p.img} alt="" /> : <Raw html={svg(p.r)} />}</span>
-                  <div><b>{t(p.n)}</b><small>{t('Сумма')}: {p.pr ? fmt(p.pr * q) : t('Баасын сураңыз')}</small><small>{q} {t('шт')}</small></div>
+                  <div><b>{t(p.n)}</b><small>{t('Сумма')}: {p.pr ? money(p.pr * q, p.ph && isRange(p.pt), t) : t('Баасын сураңыз')}</small><small>{q} {t('шт')}</small></div>
                 </div>
               </div>
             ))}
-            <div className="co-total">{t('Итого')}: {fmt(total)}</div>
+            <div className="co-total">{t('Итого')}: {money(total, from, t)}</div>
           </div>
           <form className="co-form" onSubmit={submit} noValidate>
             <label className="co-lb">{t('Способ получения')}</label>
