@@ -13,14 +13,16 @@ export const loadCatalog = createAsyncThunk('catalog/load', async () => {
   if (pr.error || ph.error) throw new Error((pr.error || ph.error).message);
   const tr = {};
   const products = (pr.data || []).map((x) => {
-    if (x.name_en || x.name_ky) tr[x.name_ru] = [x.name_ru, x.name_en || x.name_ru, x.name_ky || x.name_ru];
-    return { n: x.name_ru, c: x.category, pr: x.price, old: x.old_price || 0, r: R[x.render] ? x.render : 'cube', s: x.in_stock ? 1 : 0, t: x.tag || '', a: x.sku, img: x.image_url || '', sub: x.sub || '', desc: x.description || '', specs: x.specs || '' };
+    const name = x.i18n?.name;
+    if (name) tr[x.name_ru] = [name.ru || x.name_ru, name.en || x.name_ru, name.ky || x.name_ru];
+    else if (x.name_en || x.name_ky) tr[x.name_ru] = [x.name_ru, x.name_en || x.name_ru, x.name_ky || x.name_ru];
+    return { n: x.name_ru, c: x.category, pr: x.price, old: x.old_price || 0, r: R[x.render] ? x.render : 'cube', s: x.in_stock ? 1 : 0, t: x.tag || '', a: x.sku, img: x.image_url || '', sub: x.sub || '', desc: x.description || '', specs: x.specs || '', i18n: x.i18n || null };
   });
   addTranslations(tr);
   let phones = null;
   if (ph.data?.length) {
     phones = { ip: [], sm: [], rd: [] };
-    ph.data.forEach((x) => phones[x.brand]?.push([x.model, x.price_text, x.spec || '', x.kind, x.color, x.cam, x.tag || '', x.image_url || '', x.description || '', x.specs || '']));
+    ph.data.forEach((x) => phones[x.brand]?.push([x.model, x.price_text, x.spec || '', x.kind, x.color, x.cam, x.tag || '', x.image_url || '', x.description || '', x.specs || '', x.i18n || null]));
   }
   return { products: products.length ? products : null, phones };
 });

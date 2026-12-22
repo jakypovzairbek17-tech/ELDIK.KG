@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../api.js';
+import { translateFields } from '../translate.js';
 import { I, toast, Help, Photo, Modal } from '../components/ui.jsx';
 import { Bars, Donut, Clock } from '../components/charts.jsx';
 import { CATS, SUBS, TAGS, BRANDS, KINDS, OST, LST, som, dt, waLink, PALETTE } from '../constants.js';
 
 function ProductForm({ row, onSaved, onClose }) {
-  const [f, setF] = useState(() => ({ name_ru: '', name_ky: '', name_en: '', category: CATS[0], price: '', old_price: '', tag: '', in_stock: true, active: true, image_url: '', render: 'cube', ...row }));
+  const [f, setF] = useState(() => ({ name_ru: '', name_ky: '', name_en: '', category: CATS[0], price: '', old_price: '', tag: '', in_stock: true, active: true, image_url: '', render: 'cube', ...row, src_lang: row?.i18n?.src || 'auto' }));
   const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const save = async (e) => {
@@ -15,11 +16,13 @@ function ProductForm({ row, onSaved, onClose }) {
     if (f.image_url && !/^https:\/\//.test(f.image_url)) { setErr('Сүрөттүн шилтемеси https:// менен башталышы керек'); return; }
     setBusy(true);
     const d = { description: f.description?.trim() || null, specs: f.specs?.trim() || null, name_ru: f.name_ru.trim(), ...(row?.id && f.name_ru.trim() === row.name_ru ? {} : { name_ky: null, name_en: null }), category: f.category, price: parseInt(f.price, 10), old_price: f.old_price ? parseInt(f.old_price, 10) : null, tag: f.tag || null, in_stock: !!f.in_stock, active: !!f.active, image_url: f.image_url || null, render: f.render || 'cube', sub: f.category === 'Аксессуары' ? (f.sub || 'case') : null };
+    const tr = await translateFields({ name: d.name_ru, description: d.description, specs: d.specs }, f.src_lang, row?.i18n);
+    d.i18n = tr.i18n;
     let r;
     if (row?.id) r = await supabase.from('products').update(d).eq('id', row.id);
     else r = await supabase.from('products').insert({ ...d, sku: 'ED-' + Date.now().toString().slice(-6), sort: 999 });
     setBusy(false);
-    if (r.error) setErr(r.error.message); else { toast(row?.id ? 'Товар сакталды' : 'Жаңы товар кошулду'); onSaved(); }
+    if (r.error) setErr(r.error.message); else { if (tr.failed) setTimeout(() => toast('Сакталды, бирок котормо ишке ашкан жок. Кийинчерээк кайра сактаңыз', 1), 2600); toast(row?.id ? 'Товар сакталды' : 'Жаңы товар кошулду'); onSaved(); }
   };
   return (
     <Modal title={row?.id ? 'Товарды өзгөртүү' : 'Жаңы товар'} onClose={onClose}>
@@ -28,6 +31,7 @@ function ProductForm({ row, onSaved, onClose }) {
         <label>Аты *<input className="ad-in" value={f.name_ru} onChange={set('name_ru')} required /><small className="hint">Кайсы тилде жазсаңыз (кыргызча, орусча, англисче), сайтта так ошондой чыгат. Сүрөттөмө менен мүнөздөмө да ошондой.</small></label>
         <label>Сүрөттөмө<textarea className="ad-in" rows="4" value={f.description || ''} onChange={set('description')} placeholder="Товар жөнүндө кененирээк жазыңыз" /></label>
         <label>Мүнөздөмөлөр<textarea className="ad-in" rows="4" value={f.specs || ''} onChange={set('specs')} placeholder={'Ар бир сапка бирден, мисалы:\nРазрешение: 4 Мп\nКепилдик: 12 ай'} /></label>
+        <label>Кайсы тилде жаздыңыз?<select className="ad-in" value={f.src_lang} onChange={set('src_lang')}><option value="auto">Өзү аныктасын</option><option value="ky">Кыргызча</option><option value="ru">Орусча</option><option value="en">Англисче</option></select><small className="hint">Сактаганда калган эки тилге өзү которулат</small></label>
         <label>Категория<select className="ad-in" value={f.category} onChange={set('category')}>{CATS.map((c) => <option key={c}>{c}</option>)}</select></label>
         {f.category === 'Аксессуары' ? <label>Аксессуардын түрү<select className="ad-in" value={f.sub || 'case'} onChange={set('sub')}>{SUBS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select><small className="hint">Сайттагы «Аксессуарлар» бөлүмүндө ушул баскыч басылганда чыгат</small></label> : null}
         <div className="ad-2">
@@ -38,7 +42,7 @@ function ProductForm({ row, onSaved, onClose }) {
         <label className="ad-chk"><input type="checkbox" checked={!!f.in_stock} onChange={set('in_stock')} /> Сатыкта бар (белгисиз болсо — «Под заказ»)</label>
         <label className="ad-chk"><input type="checkbox" checked={!!f.active} onChange={set('active')} /> Сайтта көрсөтүү (белгисиз болсо — жашырылат)</label>
         {err ? <div className="ad-err">{err}</div> : null}
-        <button className="ad-btn pri" disabled={busy}>{busy ? 'Сакталууда…' : 'Сактоо'}</button>
+        <button className="ad-btn pri" disabled={busy}>{busy ? 'Которулуп, сакталууда…' : 'Сактоо'}</button>
       </form>
     </Modal>
   );

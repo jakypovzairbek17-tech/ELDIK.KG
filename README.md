@@ -92,3 +92,6 @@ git add -A && git commit -m "Update" && git push
 
 ## Database security
 `supabase/schema.sql` — tables and Row Level Security policies. Orders are created only through `place_order`.
+
+## Auto translation
+On save, the admin panel translates product name, description and specs into RU / KY / EN (MyMemory public API, about 5 000 characters a day without a key) and stores them in the `i18n` column.

@@ -20,7 +20,10 @@ export default function ProductPage() {
   const p = A.item(id);
   useEffect(() => { window.scrollTo(0, 0); }, [id]);
   useEffect(() => { if (p) document.title = p.n + ' | ELDIK.KG'; }, [p?.n]);
-  const specs = p ? specsOf(p) : [];
+  // admin texts in the chosen language (translated on save); falls back to what was typed
+  const own = (k) => p?.i18n?.[k]?.[S.lang];
+  const desc = own('description') || p?.desc;
+  const specs = p ? specsOf({ ...p, specs: own('specs') || p.specs }) : [];
   const range = p?.ph && isRange(p.pt);
   const price = !p ? '' : p.pr ? money(p.pr, range, t) : t('Баасын сураңыз');
 
@@ -67,7 +70,7 @@ export default function ProductPage() {
               </div>
               <section className="pd-sec">
                 <h2>{t('Подробное описание')}</h2>
-                <p className="pd-desc">{p.desc ? p.desc : `${t(p.n)}. ${t('Подробности о комплектации, гарантии и наличии уточняйте у менеджера в WhatsApp.')}`}</p>
+                <p className="pd-desc">{desc ? desc : `${t(p.n)}. ${t('Подробности о комплектации, гарантии и наличии уточняйте у менеджера в WhatsApp.')}`}</p>
               </section>
               {specs.length ? (
                 <section className="pd-sec">

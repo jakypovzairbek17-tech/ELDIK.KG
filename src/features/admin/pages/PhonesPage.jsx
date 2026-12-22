@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../api.js';
+import { translateFields } from '../translate.js';
 import { I, toast, Help, Photo, Modal } from '../components/ui.jsx';
 import { Bars, Donut, Clock } from '../components/charts.jsx';
 import { CATS, SUBS, TAGS, BRANDS, KINDS, OST, LST, som, dt, waLink, PALETTE } from '../constants.js';
 
 function PhoneForm({ row, onSaved, onClose }) {
-  const [f, setF] = useState(() => ({ brand: 'ip', model: '', price_text: '', spec: '', kind: 'base', tag: '', active: true, image_url: '', color: '#c8ccd2', cam: 'v3', ...row }));
+  const [f, setF] = useState(() => ({ brand: 'ip', model: '', price_text: '', spec: '', kind: 'base', tag: '', active: true, image_url: '', color: '#c8ccd2', cam: 'v3', ...row, src_lang: row?.i18n?.src || 'auto' }));
   const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const save = async (e) => {
@@ -15,9 +16,11 @@ function PhoneForm({ row, onSaved, onClose }) {
     if (f.image_url && !/^https:\/\//.test(f.image_url)) { setErr('Сүрөттүн шилтемеси https:// менен башталышы керек'); return; }
     setBusy(true);
     const d = { description: f.description?.trim() || null, specs: f.specs?.trim() || null, brand: f.brand, model: f.model.trim(), price_text: f.price_text.trim(), spec: f.spec?.trim() || null, kind: f.kind, tag: f.tag?.trim() || null, active: !!f.active, image_url: f.image_url || null, color: f.color, cam: f.cam };
+    const tr = await translateFields({ description: d.description, specs: d.specs }, f.src_lang, row?.i18n);
+    d.i18n = tr.i18n;
     const r = row?.id ? await supabase.from('phones').update(d).eq('id', row.id) : await supabase.from('phones').insert({ ...d, sort: 99 });
     setBusy(false);
-    if (r.error) setErr(r.error.message); else { toast(row?.id ? 'Телефон сакталды' : 'Жаңы телефон кошулду'); onSaved(); }
+    if (r.error) setErr(r.error.message); else { if (tr.failed) setTimeout(() => toast('Сакталды, бирок котормо ишке ашкан жок. Кийинчерээк кайра сактаңыз', 1), 2600); toast(row?.id ? 'Телефон сакталды' : 'Жаңы телефон кошулду'); onSaved(); }
   };
   return (
     <Modal title={row?.id ? 'Телефонду өзгөртүү' : 'Жаңы телефон'} onClose={onClose}>
@@ -32,10 +35,11 @@ function PhoneForm({ row, onSaved, onClose }) {
         <label>Мүнөздөмөсү<input className="ad-in" value={f.spec || ''} onChange={set('spec')} placeholder="мис.: 6,3″ · A18 Pro · 256 ГБ" /></label>
         <label>Сүрөттөмө<textarea className="ad-in" rows="4" value={f.description || ''} onChange={set('description')} placeholder="Телефон жөнүндө кененирээк жазыңыз" /></label>
         <label>Мүнөздөмөлөр<textarea className="ad-in" rows="4" value={f.specs || ''} onChange={set('specs')} placeholder={'Ар бир сапка бирден, мисалы:\nРазрешение: 4 Мп\nКепилдик: 12 ай'} /></label>
+        <label>Кайсы тилде жаздыңыз?<select className="ad-in" value={f.src_lang} onChange={set('src_lang')}><option value="auto">Өзү аныктасын</option><option value="ky">Кыргызча</option><option value="ru">Орусча</option><option value="en">Англисче</option></select><small className="hint">Сактаганда калган эки тилге өзү которулат</small></label>
         <label>Белги<input className="ad-in" value={f.tag || ''} onChange={set('tag')} placeholder="мис.: Жаңы, Хит" /></label>
         <label className="ad-chk"><input type="checkbox" checked={!!f.active} onChange={set('active')} /> Сайтта көрсөтүү (белгисиз болсо — жашырылат)</label>
         {err ? <div className="ad-err">{err}</div> : null}
-        <button className="ad-btn pri" disabled={busy}>{busy ? 'Сакталууда…' : 'Сактоо'}</button>
+        <button className="ad-btn pri" disabled={busy}>{busy ? 'Которулуп, сакталууда…' : 'Сактоо'}</button>
       </form>
     </Modal>
   );

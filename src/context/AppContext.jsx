@@ -113,7 +113,7 @@ export function AppProvider({ children }) {
     const n = String(k).slice(3);
     for (const b of Object.keys(phones)) {
       const m = (phones[b] || []).find((x) => x[0] === n);
-      if (m) return { n: m[0], pr: phPrice(m[1]), a: m[0], img: m[7] || '', r: 'cube', ph: true, pt: m[1], c: 'Телефоны', brand: PH_BRANDS[b], spec: m[2] || '', desc: m[8] || '', specs: m[9] || '', s: 1 };
+      if (m) return { n: m[0], pr: phPrice(m[1]), a: m[0], img: m[7] || '', r: 'cube', ph: true, pt: m[1], c: 'Телефоны', brand: PH_BRANDS[b], spec: m[2] || '', desc: m[8] || '', specs: m[9] || '', i18n: m[10] || null, s: 1 };
     }
     return null;
   };

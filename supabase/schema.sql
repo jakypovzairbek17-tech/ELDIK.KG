@@ -15,7 +15,7 @@ create table if not exists public.products (
   sort integer not null default 0, active boolean not null default true,
   created_at timestamptz not null default now(),
   image_url text check (image_url is null or image_url ~ '^https://'),
-  sub text, description text, specs text
+  sub text, description text, specs text, i18n jsonb
 );
 create table if not exists public.phones (
   id bigint generated always as identity primary key,
@@ -24,7 +24,7 @@ create table if not exists public.phones (
   color text not null default '#888888', cam text not null default 'v2', tag text,
   sort integer not null default 0, active boolean not null default true,
   image_url text check (image_url is null or image_url ~ '^https://'),
-  description text, specs text, unique (brand, model)
+  description text, specs text, i18n jsonb, unique (brand, model)
 );
 create table if not exists public.orders (
   id bigint generated always as identity primary key,
