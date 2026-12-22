@@ -24,14 +24,13 @@ export function Photo({ value, onChange }) {
     <div className="ad-photo">
       <div className="ad-prev">{value ? <img src={value} alt="" /> : <span>Сүрөт жок</span>}</div>
       <div className="ad-photo-r">
-        <label className="ad-btn"><I n="camera" s={16} />{busy ? 'Жүктөлүүдө…' : value ? 'Башка сүрөт тандоо' : 'Телефондон / компьютерден сүрөт тандоо'}
+        <label className="ad-btn"><I n="camera" s={16} />{busy ? 'Жүктөлүүдө…' : value ? 'Башка сүрөт тандоо' : 'Галереядан сүрөт тандоо'}
           <input type="file" accept="image/*" hidden disabled={busy} onChange={async (e) => {
             const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
             setBusy(true); setErr('');
             try { onChange(await upload(f)); toast('Сүрөт жүктөлдү. Эми «Сактоо» баскычын басыңыз'); } catch (x) { setErr('Жүктөлгөн жок: ' + (x.message || x)); } finally { setBusy(false); }
           }} />
         </label>
-        <input className="ad-in" placeholder="же сүрөттүн шилтемеси (https://…)" value={value || ''} onChange={(e) => onChange(e.target.value)} />
         {value ? <button type="button" className="ad-link" onClick={() => onChange('')}>Сүрөттү алып салуу</button> : null}
         {err ? <small className="ad-err">{err}</small> : null}
       </div>
