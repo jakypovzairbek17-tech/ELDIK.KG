@@ -14,7 +14,7 @@ function ProductForm({ row, onSaved, onClose }) {
     if (!f.name_ru.trim() || !f.price) { setErr('Атын жана баасын жазыңыз'); return; }
     if (f.image_url && !/^https:\/\//.test(f.image_url)) { setErr('Сүрөттүн шилтемеси https:// менен башталышы керек'); return; }
     setBusy(true);
-    const d = { description: f.description?.trim() || null, specs: f.specs?.trim() || null, name_ru: f.name_ru.trim(), name_ky: f.name_ky?.trim() || null, name_en: f.name_en?.trim() || null, category: f.category, price: parseInt(f.price, 10), old_price: f.old_price ? parseInt(f.old_price, 10) : null, tag: f.tag || null, in_stock: !!f.in_stock, active: !!f.active, image_url: f.image_url || null, render: f.render || 'cube', sub: f.category === 'Аксессуары' ? (f.sub || 'case') : null };
+    const d = { description: f.description?.trim() || null, specs: f.specs?.trim() || null, name_ru: f.name_ru.trim(), ...(row?.id && f.name_ru.trim() === row.name_ru ? {} : { name_ky: null, name_en: null }), category: f.category, price: parseInt(f.price, 10), old_price: f.old_price ? parseInt(f.old_price, 10) : null, tag: f.tag || null, in_stock: !!f.in_stock, active: !!f.active, image_url: f.image_url || null, render: f.render || 'cube', sub: f.category === 'Аксессуары' ? (f.sub || 'case') : null };
     let r;
     if (row?.id) r = await supabase.from('products').update(d).eq('id', row.id);
     else r = await supabase.from('products').insert({ ...d, sku: 'ED-' + Date.now().toString().slice(-6), sort: 999 });
@@ -25,9 +25,7 @@ function ProductForm({ row, onSaved, onClose }) {
     <Modal title={row?.id ? 'Товарды өзгөртүү' : 'Жаңы товар'} onClose={onClose}>
       <form className="ad-form" onSubmit={save}>
         <Photo value={f.image_url} onChange={(v) => setF({ ...f, image_url: v })} />
-        <label>Аты (орусча) *<input className="ad-in" value={f.name_ru} onChange={set('name_ru')} required /></label>
-        <label>Аты (кыргызча)<input className="ad-in" value={f.name_ky || ''} onChange={set('name_ky')} placeholder="бош калтырса — орусчасы чыгат" /></label>
-        <label>Аты (англисче)<input className="ad-in" value={f.name_en || ''} onChange={set('name_en')} placeholder="бош калтырса болот" /></label>
+        <label>Аты *<input className="ad-in" value={f.name_ru} onChange={set('name_ru')} required /><small className="hint">Кайсы тилде жазсаңыз (кыргызча, орусча, англисче), сайтта так ошондой чыгат. Сүрөттөмө менен мүнөздөмө да ошондой.</small></label>
         <label>Сүрөттөмө<textarea className="ad-in" rows="4" value={f.description || ''} onChange={set('description')} placeholder="Товар жөнүндө кененирээк жазыңыз" /></label>
         <label>Мүнөздөмөлөр<textarea className="ad-in" rows="4" value={f.specs || ''} onChange={set('specs')} placeholder={'Ар бир сапка бирден, мисалы:\nРазрешение: 4 Мп\nКепилдик: 12 ай'} /></label>
         <label>Категория<select className="ad-in" value={f.category} onChange={set('category')}>{CATS.map((c) => <option key={c}>{c}</option>)}</select></label>
@@ -55,7 +53,7 @@ export default function ProductsPage() {
   const del = async (r) => { if (!confirm('«' + r.name_ru + '» товарын биротоло өчүрөсүзбү? Муну кайтаруу мүмкүн эмес.')) return; const { error } = await supabase.from('products').delete().eq('id', r.id); if (error) { setMsg(error.message); toast('Өчүрүлгөн жок', 1); } else { toast('Товар өчүрүлдү'); load(); } };
   return (
     <div>
-      <Help title="Товарлар менен кантип иштөө керек" steps={['Жаңы товар кошуу үчүн «Жаңы товар» баскычын басыңыз, атын, баасын, категориясын жазып, сүрөт жүктөп, «Сактоо» басыңыз.', 'Товардын атын, баасын же сүрөтүн алмаштыруу үчүн анын жанындагы «Өзгөртүү» баскычын басыңыз.', '«Сатыкта бар» белгисин алсаңыз, сайтта «Под заказ» деп чыгат. «Сайтта көрүнөт» белгисин алсаңыз, товар убактылуу жашырылат.', '«Өчүрүү» товарды биротоло өчүрөт. Ишенбесеңиз, анын ордуна жашырып коюңуз.', 'Өзгөртүүлөр сайтка дароо чыгат — сайтты жаңыртып (F5) көрүңүз.']} />
+      <Help title="Товарлар менен кантип иштөө керек" steps={['Жаңы товар кошуу үчүн «Жаңы товар» баскычын басыңыз, атын, баасын, категориясын жазып, сүрөт жүктөп, «Сактоо» басыңыз.', 'Товардын атын, баасын же сүрөтүн алмаштыруу үчүн анын жанындагы карандаш белгисин басыңыз.', '«Сатыкта бар» белгисин алсаңыз, сайтта «Под заказ» деп чыгат. «Сайтта көрүнөт» белгисин алсаңыз, товар убактылуу жашырылат.', '«Өчүрүү» товарды биротоло өчүрөт. Ишенбесеңиз, анын ордуна жашырып коюңуз.', 'Өзгөртүүлөр сайтка дароо чыгат — сайтты жаңыртып (F5) көрүңүз.']} />
       <div className="ad-bar">
         <input className="ad-in" placeholder="Товардын атын же кодун жазыңыз…" value={q} onChange={(e) => setQ(e.target.value)} />
         <select className="ad-in" value={cat} onChange={(e) => setCat(e.target.value)}><option value="">Бардык категориялар</option>{CATS.map((c) => <option key={c}>{c}</option>)}</select>
@@ -72,7 +70,7 @@ export default function ProductsPage() {
             <div className="ad-acts">
               <label className="ad-sw" title="Белгини алсаңыз — «Под заказ» болуп калат"><input type="checkbox" checked={r.in_stock} onChange={(e) => patch(r, { in_stock: e.target.checked })} /> Сатыкта бар</label>
               <label className="ad-sw" title="Белгини алсаңыз — товар сайттан жашырылат, бирок өчпөйт"><input type="checkbox" checked={r.active} onChange={(e) => patch(r, { active: e.target.checked })} /> Сайтта көрүнөт</label>
-              <button className="ad-btn" onClick={() => setEd(r)}><I n="pencil" s={15} /> Өзгөртүү</button>
+              <button className="ad-btn ic" onClick={() => setEd(r)} title="Өзгөртүү" aria-label="Өзгөртүү"><I n="pencil" s={17} /></button>
               <button className="ad-btn del ic" onClick={() => del(r)} title="Өчүрүү" aria-label="Өчүрүү"><I n="trash-2" s={17} /></button>
             </div>
           </div>

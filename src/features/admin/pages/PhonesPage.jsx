@@ -50,7 +50,7 @@ export default function PhonesPage() {
   const del = async (r) => { if (!confirm('«' + r.model + '» телефонун биротоло өчүрөсүзбү? Муну кайтаруу мүмкүн эмес.')) return; const { error } = await supabase.from('phones').delete().eq('id', r.id); if (error) { setMsg(error.message); toast('Өчүрүлгөн жок', 1); } else { toast('Телефон өчүрүлдү'); load(); } };
   return (
     <div>
-      <Help title="Телефондор менен кантип иштөө керек" steps={['Бренд тандап (iPhone, Samsung, Redmi), керектүү телефондорду гана көрсөтсөңүз болот.', 'Баасын өзгөртүү үчүн «Өзгөртүү» басып, «Баасы» талаасына жазыңыз, мисалы: 85–95 миң.', 'Жаңы модель кошуу үчүн «Жаңы телефон» басыңыз, бренд, модель, баа жазып, сүрөт жүктөңүз.', '«Сайтта көрүнөт» белгисин алсаңыз, телефон сайттан жашырылат.']} />
+      <Help title="Телефондор менен кантип иштөө керек" steps={['Бренд тандап (iPhone, Samsung, Redmi), керектүү телефондорду гана көрсөтсөңүз болот.', 'Баасын өзгөртүү үчүн карандаш белгисин басып, «Баасы» талаасына жазыңыз, мисалы: 85–95 миң.', 'Жаңы модель кошуу үчүн «Жаңы телефон» басыңыз, бренд, модель, баа жазып, сүрөт жүктөңүз.', '«Сайтта көрүнөт» белгисин алсаңыз, телефон сайттан жашырылат.']} />
       <div className="ad-bar">
         <select className="ad-in" value={br} onChange={(e) => setBr(e.target.value)}><option value="">Бардык бренддер</option>{BRANDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         <button className="ad-btn pri" onClick={() => setEd({})}><I n="plus" s={16} /> Жаңы телефон</button>
@@ -64,7 +64,7 @@ export default function PhonesPage() {
             <div className="ad-info"><b>{r.model}</b><small>{BRANDS.find((b) => b[0] === r.brand)?.[1]} · {r.spec || ''}{r.tag ? ' · ' + r.tag : ''}</small><div className="ad-price">{r.price_text}{/\d/.test(r.price_text) ? ' сом' : ''}</div></div>
             <div className="ad-acts">
               <label className="ad-sw" title="Белгини алсаңыз — телефон сайттан жашырылат, бирок өчпөйт"><input type="checkbox" checked={r.active} onChange={(e) => patch(r, { active: e.target.checked })} /> Сайтта көрүнөт</label>
-              <button className="ad-btn" onClick={() => setEd(r)}><I n="pencil" s={15} /> Өзгөртүү</button>
+              <button className="ad-btn ic" onClick={() => setEd(r)} title="Өзгөртүү" aria-label="Өзгөртүү"><I n="pencil" s={17} /></button>
               <button className="ad-btn del ic" onClick={() => del(r)} title="Өчүрүү" aria-label="Өчүрүү"><I n="trash-2" s={17} /></button>
             </div>
           </div>
