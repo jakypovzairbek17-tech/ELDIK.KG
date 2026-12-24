@@ -135,3 +135,20 @@ create policy "own profile update" on public.profiles for update to authenticate
 create policy "admin upload product images" on storage.objects for insert to authenticated with check (bucket_id = 'products' and (select public.is_admin()));
 create policy "admin update product images" on storage.objects for update to authenticated using (bucket_id = 'products' and (select public.is_admin()));
 create policy "admin delete product images" on storage.objects for delete to authenticated using (bucket_id = 'products' and (select public.is_admin()));
+
+-- Season decoration chosen in the admin panel (/admin/season).
+create table if not exists public.site_settings (
+  id boolean primary key default true check (id),
+  season text not null default 'winter' check (season in ('winter','spring','summer','autumn','off')),
+  updated_at timestamptz not null default now()
+);
+insert into public.site_settings (id) values (true) on conflict (id) do nothing;
+alter table public.site_settings enable row level security;
+revoke all on public.site_settings from anon, authenticated;
+grant select on public.site_settings to anon, authenticated;
+grant update (season, updated_at) on public.site_settings to authenticated;
+drop policy if exists "settings read" on public.site_settings;
+create policy "settings read" on public.site_settings for select to anon, authenticated using (true);
+drop policy if exists "settings admin update" on public.site_settings;
+create policy "settings admin update" on public.site_settings for update to authenticated
+  using ((select public.is_admin())) with check ((select public.is_admin()));

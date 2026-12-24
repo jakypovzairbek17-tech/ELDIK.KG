@@ -10,6 +10,7 @@ const NAV = [
   ['phones', 'smartphone', 'Телефондор'],
   ['orders', 'receipt', 'Заказдар'],
   ['leads', 'phone-call', 'Арыздар'],
+  ['season', 'sparkles', 'Жасалга'],
 ];
 
 /** /admin/* — guarded shell: sidebar, top bar and the nested admin pages. */

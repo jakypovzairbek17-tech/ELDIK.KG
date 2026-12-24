@@ -15,6 +15,7 @@ import ProductsPage from '@/features/admin/pages/ProductsPage.jsx';
 import PhonesPage from '@/features/admin/pages/PhonesPage.jsx';
 import OrdersPage from '@/features/admin/pages/OrdersPage.jsx';
 import LeadsPage from '@/features/admin/pages/LeadsPage.jsx';
+import SeasonPage from '@/features/admin/pages/SeasonPage.jsx';
 import InstallButton from '@/components/widgets/InstallButton.jsx';
 
 /** Old links used #admin, #login… — send them to the real routes. */
@@ -56,6 +57,7 @@ export default function App() {
           <Route path="phones" element={<PhonesPage />} />
           <Route path="orders" element={<OrdersPage />} />
           <Route path="leads" element={<LeadsPage />} />
+          <Route path="season" element={<SeasonPage />} />
         </Route>
         <Route path="/index.html" element={<Navigate to="/" replace />} />
         <Route path="*" element={<NotFoundPage />} />
