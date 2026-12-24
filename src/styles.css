@@ -832,3 +832,27 @@ a.news{display:block;text-decoration:none;color:inherit;transition:transform .2s
 .inst-box ol{margin:0;padding-left:20px;text-align:left;line-height:1.5}
 .inst-box li{margin-bottom:8px}
 .inst-x{position:absolute;right:10px;top:10px;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:50%;background:#eef2f7;color:#0f172a;cursor:pointer}
+
+/* Жаңы жылдык арча жана аны айланган камералар */
+.ny .ny-scene{position:relative;width:300px;height:250px;isolation:isolate}
+.ny-fir{position:absolute;bottom:0;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.ny-fir.main{left:50px;width:200px;z-index:5}
+.ny-fir.side{width:96px;z-index:1;filter:brightness(.82) drop-shadow(0 8px 10px rgba(0,0,0,.4))}
+.ny-fir.l{left:12px}.ny-fir.r{right:12px}
+.ny-orb{position:absolute;left:50%;top:58%;width:54px;height:54px;margin:-27px 0 0 -27px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#fff 55%,#dbe7ff);box-shadow:0 0 0 2px #ffd43b,0 8px 18px rgba(0,0,0,.45);z-index:10;animation:nyorb 12s linear infinite}
+.ny-orb img{max-width:82%;max-height:82%;object-fit:contain}
+.ny-orb.o0{transform:translate(0,44px)}
+.ny-orb.o1{transform:translate(113px,-22px);animation-delay:-4s}
+.ny-orb.o2{transform:translate(-113px,-22px);animation-delay:-8s}
+@keyframes nyorb{
+0%{transform:translate(0,44px) scale(1.08);z-index:10}
+12.5%{transform:translate(85px,31px) scale(1);z-index:10}
+25%{transform:translate(120px,0) scale(.9);z-index:10}
+37.5%{transform:translate(85px,-31px) scale(.8);z-index:2}
+50%{transform:translate(0,-44px) scale(.72);z-index:2}
+62.5%{transform:translate(-85px,-31px) scale(.8);z-index:2}
+75%{transform:translate(-120px,0) scale(.9);z-index:10}
+87.5%{transform:translate(-85px,31px) scale(1);z-index:10}
+100%{transform:translate(0,44px) scale(1.08);z-index:10}
+}
+@media(max-width:640px){.ny .ny-scene{justify-self:center;width:290px}.ny-fir.main{left:45px}}
