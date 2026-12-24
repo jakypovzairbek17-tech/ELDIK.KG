@@ -24,7 +24,7 @@ const AM = {
   login: ['Вход в аккаунт', 'Рады видеть вас снова', 'Войти'],
   register: ['Создать аккаунт', 'Это займёт меньше минуты', 'Зарегистрироваться'],
   reset: ['Новый пароль', 'Придумайте новый пароль для входа', 'Сохранить пароль'],
-  verify: ['Введите код', 'Мы отправили код на вашу почту', 'Подтвердить'],
+  verify: ['Подтвердите email', 'Мы отправили письмо на вашу почту', 'Подтвердить'],
 };
 
 const authErr = (e) => {
@@ -297,7 +297,7 @@ export function AppProvider({ children }) {
           const { error } = await supabase.auth.signInWithPassword({ email: em, password: pw });
           if (error && /Email not confirmed/i.test(error.message || '')) {
             await supabase.auth.resend({ type: 'signup', email: em }).catch(() => {});
-            setPendingEmail(em); setAuthModeS('verify'); say('Мы отправили код на вашу почту', true); return;
+            setPendingEmail(em); setAuthModeS('verify'); say('Мы отправили письмо на вашу почту', true); return;
           }
           if (error) throw error;
           say('Готово!', true); setTimeout(() => A.closeAuth(), 400);
@@ -328,7 +328,7 @@ export function AppProvider({ children }) {
     },
     resendCode: async () => {
       const { error } = await supabase.auth.resend({ type: 'signup', email: pendingEmail }).catch((er) => ({ error: er }));
-      setApMsg(error ? { text: authErr(error), ok: false } : { text: 'Новый код отправлен', ok: true });
+      setApMsg(error ? { text: authErr(error), ok: false } : { text: 'Письмо отправлено ещё раз', ok: true });
     },
     forgot: async () => {
       const em = (document.getElementById('apEmail')?.value || '').trim();
