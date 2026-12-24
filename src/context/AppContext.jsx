@@ -304,6 +304,8 @@ export function AppProvider({ children }) {
         } else if (m === 'register') {
           const { data, error } = await supabase.auth.signUp({ email: em, password: pw, options: { data: { full_name: f.apName.value.trim(), phone: phoneOk(ph) ? ph : '' }, emailRedirectTo: location.origin + BASENAME + '/' } });
           if (error) throw error;
+          // Мурун катталган email: Supabase ката бербейт, бирок кат да жөнөтпөйт (identities бош келет)
+          if (data.user && data.user.identities?.length === 0) { setAuthModeS('login'); say('Этот email уже зарегистрирован — войдите'); return; }
           if (data.session) { say('Аккаунт создан!', true); setTimeout(() => A.closeAuth(), 500); }
           else { setPendingEmail(em); setAuthModeS('verify'); say('', true); }
         } else {
