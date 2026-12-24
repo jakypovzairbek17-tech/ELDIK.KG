@@ -93,7 +93,9 @@ begin
   returning id into new_id;
   return new_id;
 end $$;
-grant execute on function public.place_order(jsonb) to anon, authenticated;
+-- Orders require a signed-in account.
+revoke execute on function public.place_order(jsonb) from public, anon;
+grant execute on function public.place_order(jsonb) to authenticated;
 
 /* ---------- Row Level Security ---------- */
 alter table public.products enable row level security;

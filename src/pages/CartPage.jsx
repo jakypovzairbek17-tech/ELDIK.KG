@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '@/context/AppContext.jsx';
 import Chrome from '@/components/layout/Chrome.jsx';
 import Header from '@/components/layout/Header.jsx';
@@ -16,6 +16,13 @@ export default function CartPage() {
   const keys = Object.keys(S.cart).filter((k) => A.item(k));
   const [sel, setSel] = useState(() => new Set(keys));
   const [co, setCo] = useState(false);
+  const navigate = useNavigate();
+  // Заказ берүү үчүн аккаунт керек: кирбеген адамды кирүү бетине жиберип, кийин себетке кайтарабыз
+  const checkout = () => {
+    if (S.sess) { setCo(true); return; }
+    sessionStorage.setItem('eldik-after', 'cart');
+    navigate('/register');
+  };
   useEffect(() => { document.title = t('Корзина') + ' | ELDIK.KG'; }, [t]);
   useEffect(() => { setSel((s) => new Set([...s].filter((k) => S.cart[k]))); }, [S.cart]);
   const chosen = keys.filter((k) => sel.has(k));
@@ -40,7 +47,7 @@ export default function CartPage() {
             </div>
           ) : (
             <>
-              <p className="cart-sub">{t('Отметьте нужные товары галочкой и нажмите «Оформить заказ». Регистрация не нужна.')}</p>
+              <p className="cart-sub">{t('Отметьте нужные товары галочкой и нажмите «Оформить заказ». Для заказа нужна регистрация.')}</p>
               <div className="cart-layout">
                 <section className="cart-list">
                   <div className="cart-bar">
@@ -83,9 +90,9 @@ export default function CartPage() {
                   <div className="ln"><span>{t('Выбрано к оформлению')}</span><b>{chosen.length}</b></div>
                   <div className="pay"><span>{t('К оплате')}</span><b>{money(total, A.hasRange(chosen), t)}</b></div>
                   {A.hasRange(chosen) ? <p className="pd-note">{t('Точную цену телефона подтвердит менеджер (зависит от памяти и цвета).')}</p> : null}
-                  <button className="co-submit" disabled={!chosen.length} onClick={() => setCo(true)}>{t('Оформить заказ')} ({chosen.length})</button>
+                  <button className="co-submit" onClick={checkout} disabled={!chosen.length || !S.authReady}>{t('Оформить заказ')} ({chosen.length})</button>
                   <Link className="cart-more" to="/catalog"><Icon n="arrow-left" className="i" />{t('Продолжить покупки')}</Link>
-                  <div className="cart-info"><Icon n="shield-check" className="i" /><span>{t('Можно оформить без регистрации. После заказа вы получите номер заказа.')}</span></div>
+                  <div className="cart-info"><Icon n="shield-check" className="i" /><span>{t('Чтобы оформить заказ, зарегистрируйтесь или войдите. Корзина сохранится.')}</span></div>
                   <div className="cart-info blue"><Icon n="truck" className="i" /><span>{t('Бесплатная доставка во все 7 областей')}</span></div>
                 </aside>
               </div>

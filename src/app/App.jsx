@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AppProvider } from '@/context/AppContext.jsx';
 import HomePage from '@/pages/HomePage.jsx';
@@ -26,10 +26,18 @@ function LegacyHashRedirect() {
   return null;
 }
 
+/** Every new page opens at the top (links to a home-page section keep their own scrolling). */
+function ScrollToTop() {
+  const { pathname, search, state } = useLocation();
+  useLayoutEffect(() => { if (!state?.scroll) window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname, search]);
+  return null;
+}
+
 export default function App() {
   return (
     <AppProvider>
       <LegacyHashRedirect />
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/catalog" element={<CatalogPage />} />

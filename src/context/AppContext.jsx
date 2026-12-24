@@ -83,6 +83,7 @@ export function AppProvider({ children }) {
   const [orders, setOrders] = useState(() => LS.get('eldik-orders', []));
   const [sess, setSess] = useState(null);
   const [authReady, setAuthReady] = useState(false);
+  const pathRef = useRef('/');
   const [authMode, setAuthModeS] = useState('login');
   const [showPw, setShowPw] = useState(false);
   const [apMsg, setApMsg] = useState({ text: '', ok: false });
@@ -168,6 +169,7 @@ export function AppProvider({ children }) {
 
   /* ---------- route → UI state ---------- */
   const path = loc.pathname;
+  pathRef.current = path;
   const authOpen = AUTH_PATHS.includes(path);
   useEffect(() => {
     if (AUTH_PATHS.includes(path)) {
@@ -178,7 +180,7 @@ export function AppProvider({ children }) {
     else setOv((o) => (o === 'prof' ? null : o));
   }, [path]);
   useEffect(() => { document.body.style.overflow = authOpen || ov === 'prof' ? 'hidden' : ''; }, [authOpen, ov]);
-  useEffect(() => { if (sess && sessionStorage.getItem('eldik-after') === 'admin') { sessionStorage.removeItem('eldik-after'); navigate('/admin'); } }, [sess]);
+  useEffect(() => { const to = sess && sessionStorage.getItem('eldik-after'); if (to) { sessionStorage.removeItem('eldik-after'); navigate(to === 'cart' ? '/cart' : '/admin'); } }, [sess]);
 
   /* ---------- hero slider ---------- */
   const showSlide = (i) => { const sl = slidesRef.current; if (!sl) return; const n = sl.children.length; const c = (i + n) % n; sl.scrollTo({ left: sl.clientWidth * c, behavior: 'smooth' }); };
@@ -278,7 +280,7 @@ export function AppProvider({ children }) {
     login: () => navigate(sess ? '/account/me' : '/login'),
     go_: (to) => navigate(to),
     authMode: (m) => navigate('/' + m, { replace: true }),
-    closeAuth: () => navigate('/', { replace: true }),
+    closeAuth: () => { if (AUTH_PATHS.includes(pathRef.current)) navigate('/', { replace: true }); },
     authSubmit: async (e) => {
       e.preventDefault();
       const f = e.currentTarget.elements, m = authMode;
