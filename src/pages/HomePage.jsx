@@ -5,6 +5,7 @@ import Header from '@/components/layout/Header.jsx';
 import Footer from '@/components/layout/Footer.jsx';
 import Hero from '@/components/sections/Hero.jsx';
 import Benefits from '@/components/sections/Benefits.jsx';
+import CamOsh from '@/components/sections/CamOsh.jsx';
 import Delivery from '@/components/sections/Delivery.jsx';
 import NewYear from '@/components/sections/NewYear.jsx';
 import Brands from '@/components/sections/Brands.jsx';
@@ -31,7 +32,7 @@ export default function HomePage() {
     const tm = setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 120);
     return () => clearTimeout(tm);
   }, [state]);
-  useEffect(() => { document.title = 'ELDIK KG — камеры видеонаблюдения, сигнализации и телефоны в Оше и Кыргызстане | ELDIK.KG'; }, []);
+  useEffect(() => { document.title = 'Камеры Ош — камеры видеонаблюдения в Оше, цены | ELDIK KG'; }, []);
   return (
     <>
       <Chrome />
@@ -41,6 +42,7 @@ export default function HomePage() {
         <Benefits />
         <Delivery />
         <NewYear />
+        <CamOsh />
         <Brands />
         <Catalog />
         <Phones />

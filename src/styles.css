@@ -877,3 +877,5 @@ a.news{display:block;text-decoration:none;color:inherit;transition:transform .2s
 .ad-switch i::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .ad-switch input:checked+i{background:#16a34a}.ad-switch input:checked+i::after{transform:translateX(22px)}
 .ad-switch input:focus-visible+i{outline:2px solid #2563eb;outline-offset:2px}
+
+.camosh{padding:18px 0}.camosh h2{font-size:clamp(20px,2.4vw,28px);margin-bottom:8px}.camosh p{max-width:72ch;margin:0 0 14px;opacity:.85}
